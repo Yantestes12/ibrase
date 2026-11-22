@@ -2,8 +2,11 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>IBRASE — Portal Oficial de Matrícula e Inscrição</title>
+    <link rel="icon" type="image/x-icon" href="favicon_ibrase.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon_ibrase_32.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="favicon_ibrase_192.png">
     <!-- Cache-Busting Anti-Cache Meta Tags -->
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
@@ -16,7 +19,7 @@
     
     <!-- Ícones Lucide -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
 
     <style>
         /* ==========================================================================
@@ -34,23 +37,17 @@
                6. Branco #ffffff 
                7. Preto #181818
                ========================================================================== */
-            --c-laranja: #f09c20;         /* 1. Laranja Principal */
-            --c-laranja-escuro: #ce6200;  /* 2. Laranja Escuro Nobre */
-            --c-ciano-apagado: #659598;   /* 3. Ciano Apagado */
-            --c-amarelo-claro: #dfde42;   /* 4. Amarelo-claro */
-            --c-azul-turquesa: #42bd91;   /* 5. Azul-turquesa */
+            --c-laranja: #d46800;         /* 1. Laranja IBRASE Alto Contraste */
+            --c-laranja-escuro: #b35300;  /* 2. Laranja Terracota Hover / Textos */
+            --c-laranja-texto: #8f4200;   /* 2b. Âmbar Profundo WCAG AAA em fundo claro */
+            --c-ciano-apagado: #487376;   /* 3. Ciano Apagado */
+            --c-amarelo-claro: #e6b84d;   /* 4. Âmbar Suave */
+            --c-azul-turquesa: #0f766e;   /* 5. Verde-Petróleo Semântico */
             --c-branco: #ffffff;          /* 6. Branco Puro */
             --c-preto: #181818;           /* 7. Preto / Texto Principal */
-
-            /* Mapeamento Semântico de Compatibilidade com Layout */
-            --c-verde: #f09c20;          /* Acento Primário: Laranja */
-            --c-verde-escuro: #ce6200;   /* Acento Secundário: Laranja Escuro */
-            --c-marrom-cinza: #659598;   /* Terciária: Ciano Apagado */
-            --c-marrom-claro: #ce6200;   /* Acentos de texto em badges */
-            --c-marrom-verm: #ce6200;    /* Alertas e avisos */
-            --c-bege: #dfde42;           /* Suavizações / Amarelo */
-            --c-verde-pastel: #fff8eb;   /* Fundo suave de cards selecionados */
-            --c-turquesa: #42bd91;       /* Confirmações / Sucesso */
+            --c-ambar-pastel: #fff7ed;    /* Fundo suave de cards selecionados */
+            --c-alerta-texto: #9a3412;    /* Alertas e avisos */
+            --c-turquesa: #0f766e;        /* Confirmações / Sucesso */
 
             /* Superfícies e Bordas Estilo Lápis */
             --bg-body: #faf8f5;
@@ -58,10 +55,14 @@
             --bg-input: #ffffff;
             --border-pencil: #e8e2d8;
             --border-pencil-dark: #d5cbbe;
-            --text-heading: #ce6200;
+            --text-heading: #8f4200;
             --text-body: #181818;
-            --text-muted: #576574;
-            --text-light: #8395a7;
+            --text-main: #181818;
+            --text-dark: #181818;
+            --text-muted: #4b5563;
+            --text-light: #6b7280;
+            --border-color: var(--border-pencil);
+            --c-grafite: #475569;
             
             --radius-input: 8px;
             --radius-card: 14px;
@@ -109,10 +110,11 @@
             gap: 12px;
         }
 
-        .topbar-simbolo-gif {
-            height: 34px;
+        .topbar-simbolo-integra {
+            height: 30px;
             width: auto;
             display: block;
+            object-fit: contain;
         }
 
         .topbar-brand-title {
@@ -178,8 +180,8 @@
             align-items: center;
             gap: 6px;
             padding: 4px 10px;
-            background: rgba(49, 146, 68, 0.08);
-            color: var(--c-verde-escuro);
+            background: rgba(206, 98, 0, 0.08);
+            color: var(--c-laranja-texto);
             border-radius: var(--radius-pill);
             font-size: 11.5px;
             font-weight: 700;
@@ -190,7 +192,7 @@
         .title-hero {
             font-size: 22px;
             font-weight: 800;
-            color: var(--c-verde-escuro);
+            color: var(--c-laranja-texto);
             letter-spacing: -0.02em;
             line-height: 1.25;
             margin-bottom: 8px;
@@ -222,7 +224,7 @@
             left: 14px;
             width: 18px;
             height: 18px;
-            color: var(--c-marrom-claro);
+            color: var(--c-laranja-escuro);
             pointer-events: none;
         }
 
@@ -243,9 +245,9 @@
         }
 
         .cpf-field-native:focus {
-            border-color: var(--c-verde);
+            border-color: var(--c-laranja);
             background: #ffffff;
-            box-shadow: 0 0 0 3px rgba(49, 146, 68, 0.12);
+            box-shadow: 0 0 0 3px rgba(206, 98, 0, 0.12);
         }
 
         .cpf-btn-clear {
@@ -272,7 +274,7 @@
         .btn-primary-clean {
             width: 100%;
             height: 50px;
-            background: var(--c-verde);
+            background: var(--c-laranja);
             color: #ffffff;
             border: none;
             border-radius: var(--radius-input);
@@ -284,12 +286,12 @@
             justify-content: center;
             gap: 8px;
             transition: var(--transition);
-            box-shadow: 0 2px 4px rgba(49, 146, 68, 0.15);
+            box-shadow: 0 2px 4px rgba(179, 83, 0, 0.18);
         }
 
         .btn-primary-clean:hover:not(:disabled) {
-            background: var(--c-verde-escuro);
-            box-shadow: 0 4px 10px rgba(36, 100, 10, 0.2);
+            background: var(--c-laranja-texto);
+            box-shadow: 0 4px 10px rgba(143, 66, 0, 0.25);
         }
 
         .btn-primary-clean:disabled {
@@ -334,28 +336,28 @@
         }
 
         .feedback-loading {
-            background: rgba(49, 146, 68, 0.08);
-            border: 1px solid rgba(49, 146, 68, 0.2);
-            color: var(--c-verde-escuro);
+            background: rgba(206, 98, 0, 0.08);
+            border: 1px solid rgba(206, 98, 0, 0.24);
+            color: var(--c-laranja-texto);
         }
 
         .feedback-error {
-            background: rgba(137, 57, 6, 0.08);
-            border: 1px solid rgba(137, 57, 6, 0.2);
-            color: var(--c-marrom-verm);
+            background: rgba(154, 52, 18, 0.08);
+            border: 1px solid rgba(154, 52, 18, 0.24);
+            color: var(--c-alerta-texto);
         }
 
         .feedback-success {
-            background: rgba(49, 146, 68, 0.1);
-            border: 1px solid var(--c-verde);
-            color: var(--c-verde-escuro);
+            background: rgba(206, 98, 0, 0.1);
+            border: 1px solid var(--c-laranja);
+            color: var(--c-laranja-texto);
             font-weight: 600;
         }
 
         .feedback-info {
-            background: rgba(95, 69, 20, 0.08);
-            border: 1px solid rgba(95, 69, 20, 0.2);
-            color: var(--c-marrom-cinza);
+            background: rgba(72, 115, 118, 0.09);
+            border: 1px solid rgba(72, 115, 118, 0.25);
+            color: var(--c-ciano-apagado);
             font-weight: 600;
         }
 
@@ -372,7 +374,7 @@
         .student-meta h3 {
             font-size: 17px;
             font-weight: 800;
-            color: var(--c-verde-escuro);
+            color: var(--c-laranja-texto);
         }
 
         .student-meta p {
@@ -383,7 +385,7 @@
 
         .btn-switch-cpf {
             font-size: 12.5px;
-            color: var(--c-marrom-claro);
+            color: var(--c-laranja-escuro);
             font-weight: 700;
             background: none;
             border: none;
@@ -391,7 +393,7 @@
             text-decoration: underline;
             padding: 4px;
         }
-        .btn-switch-cpf:hover { color: var(--c-verde-escuro); }
+        .btn-switch-cpf:hover { color: var(--c-laranja-texto); }
 
         /* ── BLOCO CONDICIONAL: INSCRIÇÕES ATIVAS DO ALUNO ── */
         .section-history {
@@ -402,7 +404,7 @@
         .history-card-item {
             background: #ffffff;
             border: 1px solid var(--border-pencil);
-            border-left: 4px solid var(--c-verde);
+            border-left: 4px solid var(--c-laranja);
             border-radius: var(--radius-input);
             padding: 16px;
             margin-top: 10px;
@@ -413,7 +415,7 @@
         }
 
         .history-card-item:hover {
-            border-color: var(--c-verde);
+            border-color: var(--c-laranja);
             box-shadow: var(--shadow-card);
         }
 
@@ -427,15 +429,15 @@
         .history-proj-title {
             font-size: 15px;
             font-weight: 800;
-            color: var(--c-verde-escuro);
+            color: var(--c-laranja-texto);
         }
 
         .history-badge-active {
             font-size: 11px;
             font-weight: 700;
             padding: 3px 8px;
-            background: rgba(49, 146, 68, 0.1);
-            color: var(--c-verde-escuro);
+            background: rgba(206, 98, 0, 0.1);
+            color: var(--c-laranja-texto);
             border-radius: var(--radius-pill);
             white-space: nowrap;
         }
@@ -485,8 +487,8 @@
 
         .btn-pdf-print-clean {
             background: #ffffff;
-            border: 1.5px solid var(--c-verde);
-            color: var(--c-verde-escuro);
+            border: 1.5px solid var(--c-laranja);
+            color: var(--c-laranja-texto);
             border-radius: var(--radius-input);
             padding: 10px 14px;
             font-size: 13px;
@@ -502,13 +504,13 @@
         }
 
         .btn-pdf-print-clean:hover {
-            background: var(--c-verde);
+            background: var(--c-laranja);
             color: #ffffff;
         }
 
         .btn-edit-action {
-            background: var(--c-verde);
-            border: 1.5px solid var(--c-verde);
+            background: var(--c-laranja);
+            border: 1.5px solid var(--c-laranja);
             color: #ffffff;
             border-radius: var(--radius-input);
             padding: 9px 14px;
@@ -522,12 +524,12 @@
             transition: var(--transition);
             flex: 1;
             min-width: 160px;
-            box-shadow: 0 2px 6px rgba(49, 146, 68, 0.2);
+            box-shadow: 0 2px 6px rgba(206, 98, 0, 0.24);
         }
 
         .btn-edit-action:hover {
-            background: var(--c-verde-escuro);
-            border-color: var(--c-verde-escuro);
+            background: var(--c-laranja-texto);
+            border-color: var(--c-laranja-texto);
         }
 
         .btn-request-action {
@@ -625,7 +627,7 @@
         .modal-title {
             font-size: 18px;
             font-weight: 800;
-            color: var(--c-verde-escuro);
+            color: var(--c-laranja-texto);
             margin-bottom: 6px;
         }
 
@@ -660,8 +662,8 @@
         }
 
         .project-tile:hover:not(.disabled) {
-            border-color: var(--c-verde);
-            box-shadow: 0 4px 12px rgba(49, 146, 68, 0.08);
+            border-color: var(--c-laranja);
+            box-shadow: 0 4px 12px rgba(206, 98, 0, 0.08);
             transform: translateY(-2px);
         }
 
@@ -690,7 +692,7 @@
             padding: 3px 8px;
             background: var(--bg-body);
             border: 1px solid var(--border-pencil);
-            color: var(--c-marrom-cinza);
+            color: var(--c-ciano-apagado);
             border-radius: var(--radius-pill);
         }
 
@@ -698,8 +700,8 @@
             font-size: 11px;
             font-weight: 700;
             padding: 3px 8px;
-            background: rgba(49, 146, 68, 0.12);
-            color: var(--c-verde-escuro);
+            background: rgba(206, 98, 0, 0.12);
+            color: var(--c-laranja-texto);
             border-radius: var(--radius-pill);
             display: inline-flex;
             align-items: center;
@@ -709,7 +711,7 @@
         .project-name-clean {
             font-size: 16px;
             font-weight: 800;
-            color: var(--c-verde-escuro);
+            color: var(--c-laranja-texto);
         }
 
         .project-desc-clean {
@@ -723,8 +725,8 @@
             width: 100%;
             height: 42px;
             background: var(--bg-body);
-            border: 1.5px solid var(--c-verde);
-            color: var(--c-verde-escuro);
+            border: 1.5px solid var(--c-laranja);
+            color: var(--c-laranja-texto);
             border-radius: var(--radius-input);
             font-size: 13.5px;
             font-weight: 700;
@@ -737,7 +739,7 @@
         }
 
         .btn-choose-project:hover:not(:disabled) {
-            background: var(--c-verde);
+            background: var(--c-laranja);
             color: #ffffff;
         }
 
@@ -768,11 +770,11 @@
         }
 
         .progress-step-text {
-            color: var(--c-verde-escuro);
+            color: var(--c-laranja-texto);
         }
 
         .progress-proj-name {
-            color: var(--c-marrom-claro);
+            color: var(--c-laranja-escuro);
             font-weight: 600;
         }
 
@@ -787,7 +789,7 @@
         .progress-fill {
             height: 100%;
             width: 25%;
-            background: var(--c-verde);
+            background: var(--c-laranja);
             border-radius: var(--radius-pill);
             transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
         }
@@ -804,7 +806,7 @@
         .pane-title {
             font-size: 18px;
             font-weight: 800;
-            color: var(--c-verde-escuro);
+            color: var(--c-laranja-texto);
             margin-bottom: 4px;
         }
 
@@ -828,7 +830,7 @@
         }
 
         .field-label .req {
-            color: var(--c-marrom-verm);
+            color: var(--c-alerta-texto);
             margin-left: 2px;
         }
 
@@ -854,8 +856,8 @@
         }
 
         .field-input:focus, .field-select:focus, .field-textarea:focus {
-            border-color: var(--c-verde);
-            box-shadow: 0 0 0 3px rgba(49, 146, 68, 0.1);
+            border-color: var(--c-laranja);
+            box-shadow: 0 0 0 3px rgba(206, 98, 0, 0.1);
         }
 
         .field-input:read-only {
@@ -893,10 +895,11 @@
             .modalidades-sports-grid { grid-template-columns: 1fr 1fr; }
         }
         @media(min-width: 768px) {
-            .modalidades-sports-grid { grid-template-columns: 1fr 1fr 1fr; }
+            .modalidades-sports-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
 
         .modalidade-sport-card {
+            min-width: 0;
             background: #ffffff;
             border: 1.5px solid var(--border-pencil);
             border-radius: var(--radius-input);
@@ -911,23 +914,23 @@
         }
 
         .modalidade-sport-card:hover {
-            border-color: var(--c-verde);
+            border-color: var(--c-laranja);
             background: #fafdfa;
             transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(49, 146, 68, 0.08);
+            box-shadow: 0 4px 12px rgba(206, 98, 0, 0.08);
         }
 
         .modalidade-sport-card.selected {
-            border-color: var(--c-verde);
-            background: rgba(49, 146, 68, 0.06);
-            box-shadow: 0 0 0 2px rgba(49, 146, 68, 0.25);
+            border-color: var(--c-laranja);
+            background: rgba(206, 98, 0, 0.07);
+            box-shadow: 0 0 0 2px rgba(206, 98, 0, 0.28);
         }
 
         .mod-icon-wrapper {
             width: 44px;
             height: 44px;
             border-radius: 10px;
-            background: rgba(49, 146, 68, 0.09);
+            background: rgba(206, 98, 0, 0.1);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -937,22 +940,25 @@
         }
 
         .modalidade-sport-card.selected .mod-icon-wrapper {
-            background: rgba(49, 146, 68, 0.18);
+            background: rgba(206, 98, 0, 0.18);
             transform: scale(1.05);
         }
 
         .mod-info-wrap {
             flex: 1;
             min-width: 0;
+            padding-right: 28px;
+        }
+        .mod-icon-wrapper {
+            color: var(--c-laranja-escuro);
         }
 
         .mod-title {
             font-size: 13.5px;
             font-weight: 800;
-            color: var(--c-verde-escuro);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
+            color: var(--c-laranja-texto);
+            white-space: normal;
+            word-break: break-word;
             line-height: 1.25;
         }
 
@@ -981,90 +987,9 @@
         }
 
         .modalidade-sport-card.selected .mod-check-badge {
-            background: var(--c-verde);
-            border-color: var(--c-verde);
+            background: var(--c-laranja);
+            border-color: var(--c-laranja);
             color: #ffffff;
-        }
-
-        /* ── ANIMAÇÕES COM EFEITO SALTANDO / Bouncing SUAVE ── */
-        @keyframes ballBounceAnim {
-            0%, 100% { transform: translateY(0) scale(1); }
-            35% { transform: translateY(-8px) scale(1.12) rotate(6deg); }
-            65% { transform: translateY(-3px) scale(1.04) rotate(-3deg); }
-        }
-
-        @keyframes weightPulseAnim {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.18) rotate(-4deg); }
-        }
-
-        @keyframes runFastAnim {
-            0%, 100% { transform: translateX(0); }
-            50% { transform: translateX(4px) skewX(-6deg); }
-        }
-
-        @keyframes punchAnim {
-            0%, 100% { transform: translateX(0) scale(1); }
-            30% { transform: translateX(5px) rotate(8deg) scale(1.15); }
-        }
-
-        @keyframes danceAnim {
-            0%, 100% { transform: rotate(0deg); }
-            25% { transform: rotate(-8deg) translateY(-2px); }
-            75% { transform: rotate(8deg) translateY(-2px); }
-        }
-
-        @keyframes swimAnim {
-            0%, 100% { transform: translateX(0) translateY(0); }
-            50% { transform: translateX(3px) translateY(-3px); }
-        }
-
-        .modalidade-sport-card:hover .anim-bounce-ball,
-        .modalidade-sport-card.selected .anim-bounce-ball {
-            display: inline-block;
-            animation: ballBounceAnim 0.75s cubic-bezier(0.28, 0.84, 0.42, 1) infinite;
-        }
-
-        .modalidade-sport-card:hover .anim-pulse-weight,
-        .modalidade-sport-card.selected .anim-pulse-weight {
-            display: inline-block;
-            animation: weightPulseAnim 0.85s ease-in-out infinite;
-        }
-
-        .modalidade-sport-card:hover .anim-run-fast,
-        .modalidade-sport-card.selected .anim-run-fast {
-            display: inline-block;
-            animation: runFastAnim 0.65s ease-in-out infinite;
-        }
-
-        .modalidade-sport-card:hover .anim-punch,
-        .modalidade-sport-card.selected .anim-punch {
-            display: inline-block;
-            animation: punchAnim 0.65s ease-in-out infinite;
-        }
-
-        .modalidade-sport-card:hover .anim-dance,
-        .modalidade-sport-card.selected .anim-dance {
-            display: inline-block;
-            animation: danceAnim 0.85s ease-in-out infinite;
-        }
-
-        .modalidade-sport-card:hover .anim-swim,
-        .modalidade-sport-card.selected .anim-swim {
-            display: inline-block;
-            animation: swimAnim 0.85s ease-in-out infinite;
-        }
-
-        .modalidade-sport-card:hover .anim-martial,
-        .modalidade-sport-card.selected .anim-martial {
-            display: inline-block;
-            animation: weightPulseAnim 0.85s ease-in-out infinite;
-        }
-
-        .modalidade-sport-card:hover .anim-skate,
-        .modalidade-sport-card.selected .anim-skate {
-            display: inline-block;
-            animation: runFastAnim 0.65s ease-in-out infinite;
         }
 
         /* ── QUADRADINHOS DE NÚCLEO (BAIRRO + MODALIDADE INTEGRADA) ── */
@@ -1093,14 +1018,14 @@
         }
 
         .nucleo-square-tile:hover {
-            border-color: var(--c-verde);
+            border-color: var(--c-laranja);
             background: #fafdfa;
         }
 
         .nucleo-square-tile.selected {
-            border-color: var(--c-verde);
-            background: rgba(49, 146, 68, 0.05);
-            box-shadow: 0 0 0 2px rgba(49, 146, 68, 0.2);
+            border-color: var(--c-laranja);
+            background: rgba(206, 98, 0, 0.06);
+            box-shadow: 0 0 0 2px rgba(206, 98, 0, 0.24);
         }
 
         .tile-check-pill {
@@ -1122,8 +1047,8 @@
         }
 
         .nucleo-square-tile.selected .tile-check-pill {
-            background: var(--c-verde);
-            border-color: var(--c-verde);
+            background: var(--c-laranja);
+            border-color: var(--c-laranja);
             color: #ffffff;
         }
 
@@ -1132,8 +1057,8 @@
             font-size: 11px;
             font-weight: 700;
             padding: 2px 8px;
-            background: rgba(49, 146, 68, 0.1);
-            color: var(--c-verde-escuro);
+            background: rgba(206, 98, 0, 0.1);
+            color: var(--c-laranja-texto);
             border-radius: var(--radius-pill);
         }
 
@@ -1161,15 +1086,15 @@
         }
 
         .tile-vagas-abertas {
-            background: rgba(49, 146, 68, 0.12);
-            color: #24640a;
-            border: 1px solid rgba(49, 146, 68, 0.25);
+            background: rgba(16, 185, 129, 0.12);
+            color: #047857;
+            border: 1px solid rgba(16, 185, 129, 0.3);
         }
 
         .tile-vagas-reserva {
-            background: rgba(203, 172, 105, 0.2);
+            background: rgba(217, 119, 6, 0.15);
             color: #7a5813;
-            border: 1px solid rgba(203, 172, 105, 0.4);
+            border: 1px solid rgba(217, 119, 6, 0.35);
         }
 
         .tile-vagas-esgotadas {
@@ -1234,7 +1159,11 @@
         .pill-btn-yn {
             border: none;
             background: none;
-            padding: 4px 12px;
+            min-height: 36px;
+            padding: 6px 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             border-radius: var(--radius-pill);
             font-size: 12px;
             font-weight: 700;
@@ -1249,7 +1178,7 @@
         }
 
         .pill-btn-yn.active-sim {
-            background: var(--c-marrom-verm);
+            background: var(--c-alerta-texto);
             color: #ffffff;
         }
 
@@ -1315,7 +1244,7 @@
         .legal-check-native {
             width: 20px;
             height: 20px;
-            accent-color: var(--c-verde);
+            accent-color: var(--c-laranja);
             cursor: pointer;
             margin-top: 2px;
         }
@@ -1323,7 +1252,7 @@
         .legal-check-label {
             font-size: 13.5px;
             font-weight: 700;
-            color: var(--c-verde-escuro);
+            color: var(--c-laranja-texto);
             line-height: 1.4;
         }
 
@@ -1349,8 +1278,8 @@
             width: 58px;
             height: 58px;
             border-radius: 50%;
-            background: rgba(49, 146, 68, 0.1);
-            color: var(--c-verde);
+            background: rgba(206, 98, 0, 0.1);
+            color: var(--c-laranja);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -1365,7 +1294,7 @@
             border-radius: var(--radius-pill);
             font-size: 14px;
             font-weight: 800;
-            color: var(--c-verde-escuro);
+            color: var(--c-laranja-texto);
             margin: 12px 0 20px 0;
         }
 
@@ -1401,10 +1330,8 @@
         }
         .btn-primary-clean:active:not(:disabled), .btn-secondary-clean:active:not(:disabled),
         .btn-choose-project:active:not(:disabled), .btn-pdf-print-clean:active:not(:disabled),
-        .btn-edit-action:active:not(:disabled), .btn-request-action:active:not(:disabled),
-        .pill-btn-yn:active:not(:disabled), .project-tile:active:not(.disabled),
-        .nucleo-square-tile:active:not(.esgotado), .modalidade-sport-card:active {
-            transform: scale(0.97);
+        .btn-edit-action:active:not(:disabled), .btn-request-action:active:not(:disabled) {
+            opacity: 0.92;
         }
         @keyframes portalSkeletonShimmer {
             0% { transform: translate3d(-75%, 0, 0); }
@@ -1462,7 +1389,7 @@
     <!-- ── TOPO INSTITUCIONAL COM LOGOS ── -->
     <header class="topbar-minimal">
         <div class="topbar-left">
-            <img src="logo_integra_simbolo.gif" alt="Integra" class="topbar-simbolo-gif" onerror="this.src='../logo_integra_simbolo.gif'">
+            <img src="logo_integra.png" alt="Integra" class="topbar-simbolo-integra" onerror="if(this.dataset.fb)return;this.dataset.fb=1;this.src='../logo_integra.png'">
             <span class="topbar-brand-title">Plataforma Integra</span>
         </div>
         <div class="topbar-right">
@@ -1476,10 +1403,6 @@
         <!-- 1. TELA INICIAL: CONSULTA DIRETA DE CPF -->
         <section class="minimal-card" id="cardConsultaCPF">
             <div class="card-header-clean">
-                <span class="tag-pill-subtle">
-                    <i data-lucide="shield-check" style="width: 14px; height: 14px;"></i>
-                    Portal Oficial de Matrícula
-                </span>
                 <h1 class="title-hero">Matrícula IBRASE</h1>
                 <p class="desc-clean">
                     Digite seu CPF para consultar suas inscrições ativas ou matricular-se em novos projetos.
@@ -1505,8 +1428,8 @@
                 </div>
 
                 <!-- CONFIRMAÇÃO VISUAL DO CPF (QUANDO NÃO LOCALIZADO NA BASE/RECEITA) -->
-                <div id="boxConfirmaCPF" style="display: none; margin-bottom: 14px; padding: 14px 16px; background: rgba(203, 172, 105, 0.08); border: 1.5px dashed var(--c-bege, #cbac69); border-radius: var(--radius-input, 8px); animation: fadeIn 0.25s ease;">
-                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px; color: var(--text-heading, #24640a); font-weight: 700; font-size: 14px;">
+                <div id="boxConfirmaCPF" style="display: none; margin-bottom: 14px; padding: 14px 16px; background: rgba(212, 104, 0, 0.07); border: 1px solid var(--c-amarelo-claro); border-radius: var(--radius-input, 8px); animation: fadeIn 0.25s ease;">
+                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px; color: var(--c-laranja-texto); font-weight: 700; font-size: 14px;">
                         <i data-lucide="help-circle" style="width: 18px; height: 18px; flex-shrink: 0;"></i>
                         <span>Confira o seu CPF</span>
                     </div>
@@ -1514,7 +1437,7 @@
                         Não encontramos um cadastro prévio com este documento. Por favor, confira com atenção: <strong>o CPF digitado abaixo está correto?</strong>
                     </p>
                     <div style="display: flex; align-items: center; justify-content: space-between; background: var(--bg-card, #ffffff); border: 1px solid var(--border-pencil, #e5ded3); border-radius: 6px; padding: 8px 12px; margin-bottom: 12px;">
-                        <span id="txtConfirmaCPFNum" style="font-family: monospace; font-size: 16px; font-weight: 800; color: var(--text-heading, #24640a); letter-spacing: 0.05em;">
+                        <span id="txtConfirmaCPFNum" style="font-family: monospace; font-size: 16px; font-weight: 800; color: var(--c-laranja-texto); letter-spacing: 0.05em;">
                             000.000.000-00
                         </span>
                         <span style="font-size: 11px; font-weight: 600; color: #854d0e; background: #fef9c3; padding: 2px 7px; border-radius: 9999px;">
@@ -1537,7 +1460,7 @@
                 <div id="boxDataNascNovo" style="display: none; margin-bottom: 14px; animation: fadeIn 0.25s ease;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
                         <label class="field-label" for="inputNascNovo" style="margin-bottom: 0;">Data de Nascimento do Participante: <span class="req">*</span></label>
-                        <button type="button" id="btnCorrigirCPFLink" onclick="document.getElementById('btnClearCPF')?.click()" style="background: none; border: none; color: var(--c-verde-escuro, #24640a); font-size: 12px; font-weight: 700; text-decoration: underline; cursor: pointer; padding: 0;">Corrigir CPF</button>
+                        <button type="button" id="btnCorrigirCPFLink" onclick="document.getElementById('btnClearCPF')?.click()" style="background: none; border: none; color: var(--c-laranja-texto); font-size: 12px; font-weight: 700; text-decoration: underline; cursor: pointer; padding: 0;">Corrigir CPF</button>
                     </div>
                     <input 
                         type="date" 
@@ -1549,7 +1472,7 @@
                     >
                     <div id="feedbackIdadeNovo" style="display: none; font-size: 12px; font-weight: 700; margin-top: 4px;"></div>
                     <p style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
-                        Informe a data de nascimento para filtrar as turmas disponíveis para a sua idade. A idade mínima é de 6 anos completos.
+                        Informe a data de nascimento para localizarmos as iniciativas e turmas compatíveis com a sua idade.
                     </p>
                 </div>
 
@@ -1572,7 +1495,6 @@
             <div class="minimal-card" style="padding: 18px 20px;">
                 <div class="student-header-box" style="margin-bottom: 0; padding-bottom: 0; border-bottom: none;">
                     <div class="student-meta">
-                        <span style="font-size: 11.5px; font-weight: 700; color: var(--c-verde); text-transform: uppercase; letter-spacing: 0.05em;">Participante Identificado</span>
                         <h3 id="studentDisplayName">---</h3>
                         <p id="studentDisplayCPF">CPF: --- • Idade: ---</p>
                     </div>
@@ -1585,11 +1507,7 @@
             <!-- BLOCO: Projetos Oficiais Disponíveis para Inscrição -->
             <section class="minimal-card" id="sectionProjetosAbertos" style="margin-bottom: 24px;">
                 <div class="card-header-clean" style="margin-bottom: 14px;">
-                    <span class="tag-pill-subtle">
-                        <i data-lucide="layers" style="width: 14px; height: 14px;"></i>
-                        Novas Vagas
-                    </span>
-                    <h2 style="font-size: 18px; font-weight: 800; color: var(--c-verde-escuro);">Projetos com Inscrições Abertas</h2>
+                    <h2 style="font-size: 18px; font-weight: 800; color: var(--c-laranja-texto);">Projetos com Inscrições Abertas</h2>
                     <p class="desc-clean" style="font-size: 13px;">
                         Selecione um projeto para realizar sua matrícula oficial.
                     </p>
@@ -1620,11 +1538,7 @@
             <!-- BLOCO CONDICIONAL: Histórico de Inscrições Ativas -->
             <section class="minimal-card section-history" id="sectionHistorico">
                 <div class="card-header-clean" style="margin-bottom: 12px;">
-                    <span class="tag-pill-subtle" style="background: rgba(95, 69, 20, 0.08); color: var(--c-marrom-cinza);">
-                        <i data-lucide="folder-check" style="width: 14px; height: 14px;"></i>
-                        Inscrições Ativas
-                    </span>
-                    <h2 style="font-size: 18px; font-weight: 800; color: var(--c-verde-escuro);">Suas Matrículas no Sistema</h2>
+                    <h2 style="font-size: 18px; font-weight: 800; color: var(--c-laranja-texto);">Suas Inscrições</h2>
                     <p class="desc-clean" style="font-size: 13px;">
                         Você já possui matrícula oficial ativa. Clique abaixo para emitir a Ficha Oficial em PDF.
                     </p>
@@ -1681,19 +1595,19 @@
                     <p class="pane-subtitle">Preencha com atenção as informações do aluno.</p>
 
                     <div class="fields-grid-2">
-                        <div class="form-group">
+                        <div class="form-group" style="grid-column: 1 / -1;">
                             <label class="field-label" for="mat_nome">Nome Completo: <span class="req">*</span></label>
                             <input type="text" id="mat_nome" name="nome" class="field-input" required placeholder="Digite o nome completo">
                         </div>
                         <div class="form-group" style="grid-column: 1 / -1;">
                             <label for="chk_usar_nome_social" style="display:flex; align-items:flex-start; gap:8px; cursor:pointer; font-size:13px; font-weight:700; color:var(--text-main); user-select:none; margin-bottom:4px;">
-                                <input type="checkbox" id="chk_usar_nome_social" onchange="window.toggleNomeSocialField && window.toggleNomeSocialField('chk_usar_nome_social', 'wrap_mat_nome_social', 'mat_nome_social')" style="width:16px; height:16px; margin-top:2px; accent-color:var(--c-verde-escuro); cursor:pointer; flex-shrink:0;">
+                                <input type="checkbox" id="chk_usar_nome_social" onchange="window.toggleNomeSocialField && window.toggleNomeSocialField('chk_usar_nome_social', 'wrap_mat_nome_social', 'mat_nome_social')" style="width:16px; height:16px; margin-top:2px; accent-color:var(--c-laranja-texto); cursor:pointer; flex-shrink:0;">
                                 <span>Deseja utilizar Nome Social? <span style="font-size:11px;font-weight:normal;color:var(--text-muted);">(opcional)</span></span>
                             </label>
-                            <div style="font-size:11.5px; line-height:1.45; color:var(--text-muted); background:rgba(15,23,42,0.03); border-left:3px solid var(--border-color); padding:6px 10px; border-radius:0 6px 6px 0; margin-bottom:4px;">
-                                O Nome Social é destinado exclusivamente a pessoas travestis ou transexuais que desejam ser reconhecidas socialmente em consonância com sua identidade de gênero (Decreto Federal nº 8.727/2016). Não deve ser preenchido com apelidos.
-                            </div>
                             <div id="wrap_mat_nome_social" style="display:none; margin-top:6px;">
+                                <div style="font-size:11.5px; line-height:1.45; color:var(--text-muted); background:rgba(15,23,42,0.03); border-left:3px solid var(--border-color); padding:6px 10px; border-radius:0 6px 6px 0; margin-bottom:6px;">
+                                    O Nome Social é destinado exclusivamente a pessoas travestis ou transexuais que desejam ser reconhecidas socialmente em consonância com sua identidade de gênero (Decreto Federal nº 8.727/2016). Não deve ser preenchido com apelidos.
+                                </div>
                                 <input type="text" id="mat_nome_social" name="nome_social" class="field-input" placeholder="Informe o Nome Social">
                             </div>
                         </div>
@@ -1754,11 +1668,11 @@
                     </div>
 
                     <!-- Bloco do Responsável Legal (Visível se menor de 18 anos) -->
-                    <div id="blocoResponsavel" style="display: none; background: var(--bg-body); border: 1.5px dashed var(--border-pencil-dark); border-radius: var(--radius-input); padding: 16px; margin-top: 14px; margin-bottom: 14px;">
-                        <span style="font-size: 11px; font-weight: 800; color: var(--c-marrom-verm); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 4px;">
+                    <div id="blocoResponsavel" style="display: none; background: var(--bg-body); border: 1px solid var(--border-pencil-dark); border-radius: var(--radius-input); padding: 16px; margin-top: 14px; margin-bottom: 14px;">
+                        <span style="font-size: 11px; font-weight: 800; color: var(--c-alerta-texto); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 4px;">
                             Participante Menor de Idade
                         </span>
-                        <h4 style="font-size: 14.5px; font-weight: 800; color: var(--c-verde-escuro); margin-bottom: 12px;">
+                        <h4 style="font-size: 14.5px; font-weight: 800; color: var(--c-laranja-texto); margin-bottom: 12px;">
                             Dados do Responsável Legal
                         </h4>
                         <div class="fields-grid-2">
@@ -1775,13 +1689,13 @@
                         <div class="fields-grid-3">
                             <div class="form-group" style="grid-column: 1 / -1;">
                                 <label for="chk_usar_resp_nome_social" style="display:flex; align-items:flex-start; gap:8px; cursor:pointer; font-size:13px; font-weight:700; color:var(--text-main); user-select:none; margin-bottom:4px;">
-                                    <input type="checkbox" id="chk_usar_resp_nome_social" onchange="window.toggleNomeSocialField && window.toggleNomeSocialField('chk_usar_resp_nome_social', 'wrap_mat_resp_nome_social', 'mat_resp_nome_social')" style="width:16px; height:16px; margin-top:2px; accent-color:var(--c-verde-escuro); cursor:pointer; flex-shrink:0;">
+                                    <input type="checkbox" id="chk_usar_resp_nome_social" onchange="window.toggleNomeSocialField && window.toggleNomeSocialField('chk_usar_resp_nome_social', 'wrap_mat_resp_nome_social', 'mat_resp_nome_social')" style="width:16px; height:16px; margin-top:2px; accent-color:var(--c-laranja-texto); cursor:pointer; flex-shrink:0;">
                                     <span>Responsável utiliza Nome Social? <span style="font-size:11px;font-weight:normal;color:var(--text-muted);">(opcional)</span></span>
                                 </label>
-                                <div style="font-size:11.5px; line-height:1.45; color:var(--text-muted); background:rgba(15,23,42,0.03); border-left:3px solid var(--border-color); padding:6px 10px; border-radius:0 6px 6px 0; margin-bottom:4px;">
-                                    O Nome Social é destinado exclusivamente a pessoas travestis ou transexuais que desejam ser reconhecidas socialmente em consonância com sua identidade de gênero (Decreto Federal nº 8.727/2016). Não deve ser preenchido com apelidos.
-                                </div>
                                 <div id="wrap_mat_resp_nome_social" style="display:none; margin-top:6px;">
+                                    <div style="font-size:11.5px; line-height:1.45; color:var(--text-muted); background:rgba(15,23,42,0.03); border-left:3px solid var(--border-color); padding:6px 10px; border-radius:0 6px 6px 0; margin-bottom:6px;">
+                                        O Nome Social é destinado exclusivamente a pessoas travestis ou transexuais que desejam ser reconhecidas socialmente em consonância com sua identidade de gênero (Decreto Federal nº 8.727/2016). Não deve ser preenchido com apelidos.
+                                    </div>
                                     <input type="text" id="mat_resp_nome_social" name="resp_nome_social" class="field-input" placeholder="Informe o Nome Social do Responsável">
                                 </div>
                             </div>
@@ -1830,7 +1744,7 @@
                                 <label class="field-label" for="mat_resp_whatsapp">Telefone / WhatsApp do Responsável: <span class="req">*</span></label>
                                 <input type="tel" id="mat_resp_whatsapp" name="resp_whatsapp" class="field-input" placeholder="(00) 00000-0000" maxlength="15">
                                 <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--text-muted); cursor: pointer; user-select: none; margin-top: 4px;">
-                                    <input type="checkbox" id="chk_mesmo_whatsapp_resp" style="accent-color: var(--c-verde); width: 14px; height: 14px; cursor: pointer;">
+                                    <input type="checkbox" id="chk_mesmo_whatsapp_resp" style="accent-color: var(--c-laranja); width: 14px; height: 14px; cursor: pointer;">
                                     <span>Usar o mesmo telefone informado acima</span>
                                 </label>
                             </div>
@@ -1845,22 +1759,21 @@
                                 </select>
                             </div>
                         </div>
+                    </div>
                     
                     <!-- Aviso e Contato Adicional para Maiores de 18 Anos -->
-                    <div id="blocoAdultoInfo" style="display: none; background: #f8fafc; border: 1.5px dashed #cbd5e1; border-radius: var(--radius-input); padding: 14px 16px; margin-top: 14px; margin-bottom: 14px;">
+                    <div id="blocoAdultoInfo" style="display: none; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: var(--radius-input); padding: 14px 16px; margin-top: 14px; margin-bottom: 14px;">
                         <span style="font-size: 11px; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 4px;">
                             Participante Maior de Idade (18+ Anos)
                         </span>
                         <p style="font-size: 12.5px; color: #475569; margin: 0 0 10px 0;">
-                            Preenchimento de responsável legal dispensado por maioridade oficial.
+                            Dispensado para maiores de 18 anos.
                         </p>
                         <div class="form-group" style="margin-bottom: 0;">
                             <label class="field-label" for="mat_contato_emergencia">Telefone de Emergência / Familiar <span style="font-size:11px;font-weight:normal;color:var(--text-muted);">(opcional)</span>:</label>
                             <input type="tel" id="mat_contato_emergencia" name="contato_emergencia" class="field-input" placeholder="(00) 00000-0000" maxlength="15">
                         </div>
                     </div>
-
-</div>
 
                     <!-- Endereço Residencial -->
                     <div class="fields-grid-3" style="margin-top: 10px;">
@@ -1879,7 +1792,7 @@
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
                                 <label class="field-label" for="mat_numero" style="margin-bottom: 0;">Número: <span class="req">*</span></label>
                                 <label style="display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--text-muted); cursor: pointer; user-select: none; font-weight: 600;" title="Marque caso o endereço não possua número oficial">
-                                    <input type="checkbox" id="mat_sem_numero" style="accent-color: var(--c-verde); width: 14px; height: 14px; cursor: pointer;">
+                                    <input type="checkbox" id="mat_sem_numero" style="accent-color: var(--c-laranja); width: 14px; height: 14px; cursor: pointer;">
                                     <span>Sem número</span>
                                 </label>
                             </div>
@@ -1960,7 +1873,7 @@
                         </div>
                     </div>
 
-                    <h4 style="font-size: 14px; font-weight: 800; color: var(--c-verde-escuro); margin: 18px 0 10px 0;">
+                    <h4 style="font-size: 14px; font-weight: 800; color: var(--c-laranja-texto); margin: 18px 0 10px 0;">
                         Informações Particulares do Beneficiário <span class="req">*</span>
                     </h4>
 
@@ -2130,7 +2043,7 @@
                             2. Selecione a <strong>Modalidade Esportiva</strong> desejada: <span class="req">*</span>
                         </label>
                         <div class="modalidades-sports-grid" id="modalidadesCardsContainer">
-                            <div style="grid-column: 1 / -1; color: var(--text-muted); font-size: 13px; padding: 20px; text-align: center; border: 1.5px dashed var(--border-pencil); border-radius: var(--radius-input);">
+                            <div style="grid-column: 1 / -1; color: var(--text-muted); font-size: 13px; padding: 20px; text-align: center; border: 1px solid var(--border-pencil); border-radius: var(--radius-input);">
                                 Selecione a cidade acima para visualizar as modalidades disponíveis.
                             </div>
                         </div>
@@ -2142,7 +2055,7 @@
                             3. Escolha o <strong>Núcleo / Bairro</strong> disponível para esta modalidade: <span class="req">*</span>
                         </label>
                         <div class="nucleos-tiles-grid" id="nucleosCardsContainer">
-                            <div style="grid-column: 1 / -1; color: var(--text-muted); font-size: 13px; padding: 20px; text-align: center; border: 1.5px dashed var(--border-pencil); border-radius: var(--radius-input);">
+                            <div style="grid-column: 1 / -1; color: var(--text-muted); font-size: 13px; padding: 20px; text-align: center; border: 1px solid var(--border-pencil); border-radius: var(--radius-input);">
                                 Selecione uma modalidade esportiva acima para visualizar os núcleos disponíveis.
                             </div>
                         </div>
@@ -2160,7 +2073,7 @@
                     </div>
 
                     <!-- 4. Tamanhos de Fardamento Oficial -->
-                    <h4 style="font-size: 14px; font-weight: 800; color: var(--c-verde-escuro); margin: 20px 0 10px 0;">
+                    <h4 style="font-size: 14px; font-weight: 800; color: var(--c-laranja-texto); margin: 20px 0 10px 0;">
                         Tamanhos do Fardamento Oficial
                     </h4>
                     <div class="fields-grid-3">
@@ -2193,21 +2106,26 @@
                             <select id="mat_calcado" name="tamanho_calcado" class="field-select" required>
                                 <option value="">Selecione…</option>
                                 <option value="34">34</option>
+                                <option value="35">35</option>
                                 <option value="36">36</option>
+                                <option value="37">37</option>
                                 <option value="38">38</option>
+                                <option value="39">39</option>
                                 <option value="40">40</option>
+                                <option value="41">41</option>
                                 <option value="42">42</option>
+                                <option value="43">43</option>
                                 <option value="44">44</option>
+                                <option value="45">45</option>
                                 <option value="46">46</option>
                             </select>
                         </div>
                     </div>
 
                     <!-- 5. Informações Complementares da Modalidade (Perguntas Extras Dinâmicas) -->
-                    <div id="containerPerguntasExtras" style="display: none; margin-top: 24px; padding-top: 18px; border-top: 1.5px dashed var(--border-pencil);">
-                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
-                            <span style="display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 6px; background: rgba(49, 146, 68, 0.12); color: var(--c-verde-escuro); font-size: 13px; font-weight: 800;">★</span>
-                            <h4 style="font-size: 14px; font-weight: 800; color: var(--c-verde-escuro); margin: 0;">
+                    <div id="containerPerguntasExtras" style="display: none; margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--border-pencil);">
+                        <div style="margin-bottom: 6px;">
+                            <h4 style="font-size: 14px; font-weight: 800; color: var(--c-laranja-texto); margin: 0;">
                                 Informações Complementares da Modalidade
                             </h4>
                         </div>
@@ -2223,7 +2141,7 @@
                     <h3 class="pane-title">4. Declaração Institucional & Termo LGPD</h3>
                     <p class="pane-subtitle">Leia com atenção para finalizar sua matrícula oficial.</p>
 
-                    <div class="legal-terms-box" style="background: rgba(49,146,68,0.05); padding: 16px; border-radius: 8px; border: 1px solid rgba(49,146,68,0.2); font-size: 13.5px; color: var(--text-dark);">
+                    <div class="legal-terms-box" style="background: rgba(206, 98, 0, 0.06); padding: 16px; border-radius: 8px; border: 1px solid rgba(206, 98, 0, 0.24); font-size: 13.5px; color: var(--text-dark);">
                         <p style="margin-bottom: 8px;">
                             <strong>Declaração Institucional e Tratamento de Dados Pessoais</strong><br>
                             Ao finalizar a matrícula, declaro que li, compreendi e estou ciente das condições deste termo e da Política de Privacidade, bem como das finalidades relacionadas ao tratamento dos dados pessoais e ao uso de imagem.
@@ -2235,7 +2153,7 @@
                             <div style="font-size: 13px; color: #475569; line-height: 1.5; margin-top: 10px; display: flex; flex-direction: column; gap: 8px;">
                                 <p>Declaro que as informações fornecidas neste cadastro são verdadeiras, completas e atualizadas, responsabilizando-me pela veracidade dos dados informados.</p>
                                 <p>Quando o participante for menor de idade, a presente declaração será realizada por seu responsável legal, que declara possuir legitimidade para realizar a matrícula e fornecer as informações necessárias.</p>
-                                <p>Declaro estar ciente de que os dados pessoais fornecidos serão tratados pela Instituto Brasileiro de Sociologia e Estatística – IBRASE, nos termos da Lei nº 13.709/2018 – Lei Geral de Proteção de Dados Pessoais (LGPD) e da Política de Privacidade da instituição (<a href="https://ibrase.com.br/privacidade.html" target="_blank" rel="noopener noreferrer" style="color: var(--c-laranja-escuro); font-weight: 700; text-decoration: underline;">https://ibrase.com.br/privacidade.html</a>).</p>
+                                <p>Declaro estar ciente de que os dados pessoais fornecidos serão tratados pelo Instituto Brasileiro de Sociologia e Estatística – IBRASE, nos termos da Lei nº 13.709/2018 – Lei Geral de Proteção de Dados Pessoais (LGPD) e da Política de Privacidade da instituição (<a href="https://ibrase.com.br/privacidade.html" target="_blank" rel="noopener noreferrer" style="color: var(--c-laranja-escuro); font-weight: 700; text-decoration: underline;">https://ibrase.com.br/privacidade.html</a>).</p>
                                 <p>O tratamento poderá ocorrer para finalidades relacionadas à realização e gestão da matrícula, identificação dos participantes, execução e acompanhamento das atividades, comunicação, gestão administrativa, elaboração de relatórios, prestação de contas, transparência, auditoria, fiscalização, comprovação da execução das atividades e cumprimento de obrigações legais, regulatórias ou decorrentes de instrumentos de parceria, observadas as bases legais aplicáveis.</p>
                                 <p>Declaro estar ciente de que o tratamento e, quando necessário, o compartilhamento dos dados pessoais observarão as condições, finalidades, direitos dos titulares e demais disposições estabelecidas na Política de Privacidade.</p>
                                 
@@ -2280,9 +2198,9 @@
             <div class="success-icon-wrap">
                 <i data-lucide="check" style="width: 30px; height: 30px;"></i>
             </div>
-            <h2 style="font-size: 20px; font-weight: 800; color: var(--c-verde-escuro);" id="sucessoTitulo">Matrícula Realizada com Sucesso!</h2>
+            <h2 style="font-size: 20px; font-weight: 800; color: var(--c-laranja-texto);" id="sucessoTitulo">Matrícula Realizada com Sucesso!</h2>
             <p class="desc-clean" style="margin-top: 4px;" id="sucessoDesc">
-                Sua inscrição oficial foi registrada com êxito no banco de dados da IBRASE.
+                Sua inscrição foi confirmada pelo IBRASE.
             </p>
             <div>
                 <span class="success-number-pill" id="sucessoNumeroMatricula">Matrícula: #000000</span>
@@ -2309,15 +2227,14 @@
                     <span>Revisar ou Editar Meus Dados</span>
                 </button>
                 
-            <!-- AVISO DE RETORNO AUTOMÁTICO EM 6 SEGUNDOS -->
-            <div id="sucessoAutoReturnNotice" style="background: rgba(16, 185, 129, 0.08); border: 1.5px dashed rgba(16, 185, 129, 0.4); border-radius: 12px; padding: 12px 16px; margin: 4px auto 14px auto; max-width: 440px; text-align: center;">
+            <!-- AVISO CALMO DE CONFIRMAÇÃO SEM SPINNER -->
+            <div id="sucessoAutoReturnNotice" style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.4); border-radius: 12px; padding: 12px 16px; margin: 4px auto 14px auto; max-width: 440px; text-align: center;">
                 <div style="font-size: 13.5px; font-weight: 700; color: #065f46; display: flex; align-items: center; justify-content: center; gap: 8px;">
-                    <svg class="spin" style="width: 16px; height: 16px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
-                    <span>Retornando ao seu painel em <strong id="sucessoContadorSegundos" style="font-size: 16px; color: var(--c-verde-escuro);">300</strong> segundos...</span>
+                    <span>Inscrição registrada no seu painel.</span>
                 </div>
-                <p style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">Sua nova ficha já estará listada abaixo e os projetos serão atualizados.</p>
+                <p style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">Você pode salvar sua Ficha Oficial em PDF acima ou retornar ao painel abaixo quando desejar.</p>
             </div>
-            <button type="button" class="btn-primary-clean" id="btnIrParaPainelSucesso" style="background: var(--c-verde-escuro); justify-content: center;">
+            <button type="button" class="btn-primary-clean" id="btnIrParaPainelSucesso" style="background: var(--c-laranja-texto); justify-content: center;">
                 <i data-lucide="layout-dashboard" style="width: 17px; height: 17px;"></i>
                 <span>Ir para Meu Painel Agora</span>
             </button>
@@ -2337,7 +2254,7 @@
                 <i data-lucide="lock" style="width: 24px; height: 24px;"></i>
             </div>
             <h3 class="modal-title">Solicitar Alteração de Cadastro</h3>
-            <p class="modal-desc">
+            <p class="modal-desc" id="modalSolicitarDesc">
                 O prazo de edição direta e imediata (6 horas) já encerrou para a matrícula <strong id="modalMatriculaId">#000000</strong>. Para preservar a segurança e o planejamento pedagógico, informe abaixo o que deseja alterar para análise da Coordenação da IBRASE.
             </p>
 
@@ -2356,13 +2273,15 @@
                 <input type="tel" id="solicitacao_whatsapp" class="field-input" placeholder="(22) 99999-9999" maxlength="15">
             </div>
 
-            <div style="display: flex; gap: 10px; margin-top: 18px;">
+            <div id="solicitacaoFeedbackBox" style="display: none; margin-top: 12px; padding: 10px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; line-height: 1.45;"></div>
+
+            <div style="display: flex; gap: 10px; margin-top: 16px;">
                 <button type="button" class="btn-secondary-clean" id="btnFecharModalEdicao" style="flex: 1;">
                     Fechar
                 </button>
-                <button type="button" class="btn-primary-clean" id="btnEnviarWhatsAppPedagogico" style="flex: 2; background: #25D366; color: #fff; box-shadow: 0 4px 12px rgba(37, 211, 102, 0.3);">
-                    <i data-lucide="message-circle" style="width: 18px; height: 18px;"></i>
-                    <span>Enviar ao Pedagógico</span>
+                <button type="button" class="btn-primary-clean" id="btnEnviarWhatsAppPedagogico" style="flex: 2;">
+                    <i data-lucide="send" style="width: 17px; height: 17px;"></i>
+                    <span>Enviar Solicitação</span>
                 </button>
             </div>
         </div>
@@ -2400,6 +2319,8 @@
             enviarMatricula: 'https://w.ibrase.com.br/webhook/matricula-v2',
             enviarTelemetria: 'https://w.ibrase.com.br/webhook/matricula-telemetria',
             atualizarMatricula: 'https://w.ibrase.com.br/webhook/matriculaatualizar',
+            enviarSolicitacaoEdicao: 'https://w.ibrase.com.br/webhook/solicitacoes-edicao-post',
+            buscarSolicitacoesEdicao: 'https://w.ibrase.com.br/webhook/solicitacoes-edicao-get',
             consultarCEP: 'https://viacep.com.br/ws/'
         };
 
@@ -2512,29 +2433,6 @@
                 }).catch(() => {});
             }
 
-            try {
-                const ctrlGeo = new AbortController();
-                setTimeout(() => ctrlGeo.abort(), 3500);
-                fetch('https://ipwho.is/?lang=pt-BR', { signal: ctrlGeo.signal })
-                    .then(r => r.json())
-                    .then(data => {
-                        if (data && data.success !== false) {
-                            _ipGeo = {
-                                ip: data.ip,
-                                cidade: data.city,
-                                estado: data.region,
-                                estado_sigla: data.region_code,
-                                pais: data.country,
-                                latitude: data.latitude,
-                                longitude: data.longitude,
-                                provedor_isp: data.connection?.isp || null,
-                                asn: data.connection?.asn || null,
-                                tipo_rede_ip: data.connection?.org || null
-                            };
-                        }
-                    })
-                    .catch(() => {});
-            } catch(e) {}
 
             document.addEventListener('pointerdown', (e) => {
                 if (_toques.length >= 80) return;
@@ -2736,20 +2634,6 @@
                 "espaco_id": 64,
                 "bairro": "Jardim Limeira",
                 "cidade": "Belford Roxo",
-                "ponto_referencia": "",
-                "ativo": false,
-                "vagas": "100",
-                "inscritos": "0",
-                "aceitando_vagas": true
-        },
-        {
-                "id": 187,
-                "projeto_id": null,
-                "nome": "aa",
-                "modalidade_id": null,
-                "espaco_id": null,
-                "bairro": "aa",
-                "cidade": "",
                 "ponto_referencia": "",
                 "ativo": false,
                 "vagas": "100",
@@ -4882,14 +4766,14 @@
         let currentFormStep = 1;
         const totalFormSteps = 4;
 
-        // ── REGRA DE VAGAS: CAPACIDADE BASE + 10% DE CADASTRO DE RESERVA ──
+        // ── REGRA DE VAGAS: CAPACIDADE BASE + 50% DE CADASTRO DE RESERVA ──
         function calcularVagasNucleo(n) {
             const vagasBase = (n && Number(n.vagas) > 0) ? Number(n.vagas) : (currentSelectedProject?.vagas_por_nucleo ? Number(currentSelectedProject.vagas_por_nucleo) : 100);
             const vagasReserva = Math.ceil(vagasBase * 0.50);
             const vagasTotais = vagasBase + vagasReserva; // Limite máximo absoluto (vagas + 50% reserva)
             const inscritos = (n && Number(n.inscritos) > 0) ? Number(n.inscritos) : 0;
             
-            // Esgotado apenas se atingiu/superou o limite máximo de vagasTotais (vagas base + 10% reserva)
+            // Esgotado apenas se atingiu/superou o limite máximo de vagasTotais (vagas base + 50% reserva)
             const esgotado = (vagasTotais > 0 && inscritos >= vagasTotais);
             
             // Cadastro de reserva se atingiu as vagas regulares mas ainda há espaço nos 50%
@@ -4912,10 +4796,13 @@
 
         // Dicionário padrão de modalidades (fallback seguro)
         const MODALIDADES_FALLBACK = {
-            1: "Atletismo", 2: "Balé", 3: "Ginástica Rítmica", 4: "Judô", 5: "Jiu-Jitsu",
+            1: "Atletismo – Corrida de Rua", 2: "Balé", 3: "Ginástica Rítmica", 4: "Judô", 5: "Jiu-Jitsu",
             6: "Taekwondo", 7: "Karatê", 8: "Capoeira", 9: "Futebol de Campo", 10: "Futebol Society",
             11: "Futsal", 12: "Basquetebol", 13: "Voleibol", 14: "Vôlei de Praia", 15: "Handebol",
-            16: "Treinamento Funcional", 17: "Pilates", 18: "Hidroginástica", 19: "Natação", 20: "Xadrez"
+            16: "Treinamento Funcional", 17: "Pilates", 18: "Hidroginástica", 19: "Natação", 20: "Xadrez",
+            21: "Samba", 22: "Forró", 23: "Dança Urbana", 24: "Teatro", 25: "Circo",
+            26: "Música", 27: "Pintura", 28: "Fotografia", 29: "Artesanato em Cerâmica", 30: "Costura e Bordado",
+            31: "Manicure", 32: "Designer de sobrancelhas", 33: "Cabeleireiro", 34: "Reforço escolar"
         };
 
         document.addEventListener('DOMContentLoaded', () => {
@@ -4929,6 +4816,35 @@
             setupNascimentoListener();
             setupModalSolicitacao();
             // Dispara o pré-carregamento imediato
+            const btnPainelSucesso = document.getElementById('btnIrParaPainelSucesso');
+            if (btnPainelSucesso) btnPainelSucesso.addEventListener('click', retornarAoPainelAlunoAposMatricula);
+            const btnSairSucesso = document.getElementById('btnSairInicioSucesso');
+            if (btnSairSucesso) btnSairSucesso.addEventListener('click', resetarParaConsulta);
+            const btnCancelarInsc = document.getElementById('btnCancelarInscricao');
+            if (btnCancelarInsc) {
+                btnCancelarInsc.addEventListener('click', () => {
+                    const wrap = document.getElementById('formEnrollmentWrapper');
+                    if (wrap) wrap.style.display = 'none';
+                    const banner = document.getElementById('bannerModoEdicao');
+                    if (banner) banner.style.display = 'none';
+                    const hiddenModo = document.getElementById('hidden_modo_edicao');
+                    if (hiddenModo) hiddenModo.value = 'false';
+                    const hiddenId = document.getElementById('hidden_matricula_id');
+                    if (hiddenId) hiddenId.value = '';
+                    const txtEnroll = document.getElementById('btnSubmitEnrollText');
+                    if (txtEnroll) txtEnroll.textContent = 'Concluir Matrícula';
+                    const hub = document.getElementById('participantHub');
+                    if (hub) hub.style.display = 'flex';
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+            }
+            document.addEventListener('keydown', (e) => {
+                if (e.key !== 'Enter' && e.key !== ' ') return;
+                const alvo = e.target && e.target.closest ? e.target.closest('.modalidade-sport-card[role="button"], .nucleo-square-tile[role="button"]') : null;
+                if (!alvo || alvo.getAttribute('tabindex') === '-1') return;
+                e.preventDefault();
+                alvo.click();
+            });
             garantirCachesCarregados();
         });
 
@@ -4936,7 +4852,7 @@
         function garantirCachesCarregados() {
             if (_promiseCaches) return _promiseCaches;
 
-            const fetchWithTimeout = (url, opts = {}, ms = 8000) => {
+            const fetchWithTimeout = (url, opts = {}, ms = 20000) => {
                 const ctrl = new AbortController();
                 const timer = setTimeout(() => ctrl.abort(), ms);
                 return fetch(url, { ...opts, signal: ctrl.signal })
@@ -4948,21 +4864,19 @@
             _promiseCaches = (async () => {
                 try {
                     // Busca núcleos e modalidades em tempo real no N8N (essenciais para validação de vagas e limites)
-                    const pNucleos = fetchWithTimeout(API.buscarNucleos, {}, 8000);
+                    const pNucleos = fetchWithTimeout(API.buscarNucleos, {}, 20000);
                     const pModalidades = fetchWithTimeout(API.buscarModalidades, { 
                         method: 'POST', 
                         headers: {'Content-Type': 'application/json'}, 
                         body: JSON.stringify({ instituto: 'IBRASE' }) 
-                    }, 6000);
+                    }, 20000);
 
-                    // Busca espaços em paralelo no N8N (atualiza cache dinamicamente sem bloquear o fluxo principal)
-                    fetchWithTimeout(API.buscarEspacos, {}, 12000)
-                        .then(respE => {
-                            const eList = parseN8N(respE, 'espacos');
-                            if (eList && eList.length > 0) _cacheEspacos = eList;
-                        }).catch(() => {});
+                    // Busca espaços em paralelo no N8N junto com núcleos e modalidades (zero race condition)
+                    const pEspacos = fetchWithTimeout(API.buscarEspacos, {}, 20000);
 
-                    const [respN, respM] = await Promise.all([pNucleos, pModalidades]);
+                    const [respN, respM, respE] = await Promise.all([pNucleos, pModalidades, pEspacos]);
+                    const eList = parseN8N(respE, 'espacos');
+                    if (eList && eList.length > 0) _cacheEspacos = eList;
 
                     const nList = parseN8N(respN, 'nucleos');
                     if (nList && nList.length > 0) {
@@ -5039,25 +4953,7 @@
                 }
             }
 
-            // 3. TERCEIRA PRIORIDADE: Se não há ID, match por projeto_id + nome
-            if (n.nome) {
-                const nomeNorm = String(n.nome).trim().toLowerCase();
-                if (n.projeto_id) {
-                    for (const lista of fontes) {
-                        const achou = lista.find(e => 
-                            e && e.projeto_id && String(e.projeto_id) === String(n.projeto_id) &&
-                            e.nome && String(e.nome).trim().toLowerCase() === nomeNorm
-                        );
-                        if (achou) return achou;
-                    }
-                }
-
-                // 4. ÚLTIMO RECURSO: Match apenas por nome
-                for (const lista of fontes) {
-                    const achou = lista.find(e => e && e.nome && String(e.nome).trim().toLowerCase() === nomeNorm);
-                    if (achou) return achou;
-                }
-            }
+            // Sem fallback por nome: resolução estrita exclusivamente por espaco_id ou bairro_id.
 
             return null;
         }
@@ -5269,6 +5165,15 @@
             const btnCorrigirNao = document.getElementById('btnCorrigirCPFNao');
 
             if (input) {
+                input.addEventListener('paste', (e) => {
+                    const pasted = (e.clipboardData || window.clipboardData)?.getData('text') || '';
+                    const digits = pasted.replace(/\D/g, '').slice(0, 11);
+                    if (!digits) return;
+                    e.preventDefault();
+                    input.value = digits;
+                    input.dispatchEvent(new Event('input', { bubbles: true }));
+                });
+
                 input.addEventListener('input', (e) => {
                     let v = e.target.value.replace(/\D/g, '').slice(0, 11);
                     if (v.length > 9) v = v.replace(/^(\d{3})(\d{3})(\d{3})(\d{0,2})$/, '$1.$2.$3-$4');
@@ -5314,6 +5219,7 @@
                 input.addEventListener('keydown', (e) => {
                     if (e.key === 'Enter') {
                         e.preventDefault();
+                        clearTimeout(input._timer);
                         const raw = input.value.replace(/\D/g, '');
                         if (raw.length === 11) {
                             if (!validarCPF(raw)) {
@@ -5378,6 +5284,14 @@
 
             if (respCpf) {
                 respCpf.setAttribute('maxlength', '14');
+                respCpf.addEventListener('paste', (e) => {
+                    const pasted = (e.clipboardData || window.clipboardData)?.getData('text') || '';
+                    const digits = pasted.replace(/\D/g, '').slice(0, 11);
+                    if (!digits) return;
+                    e.preventDefault();
+                    respCpf.value = digits;
+                    respCpf.dispatchEvent(new Event('input', { bubbles: true }));
+                });
                 respCpf.addEventListener('input', (e) => {
                     let v = e.target.value.replace(/\D/g, '').slice(0, 11);
                     if (v.length > 9) v = v.replace(/^(\d{3})(\d{3})(\d{3})(\d{0,2})$/, '$1.$2.$3-$4');
@@ -5407,6 +5321,10 @@
 
             if (btnClear) {
                 btnClear.addEventListener('click', () => {
+                    clearTimeout(input?._timer);
+                    _lastCpfConsultado = null;
+                    _lastCpfCache = null;
+                    _cpfConfirmadoPeloUsuario = null;
                     if (input) {
                         input.value = '';
                         input.focus();
@@ -5425,6 +5343,7 @@
 
             if (btnConsultar) {
                 btnConsultar.addEventListener('click', () => {
+                    clearTimeout(input?._timer);
                     if (!input) return;
                     const raw = input.value.replace(/\D/g, '');
                     if (raw.length !== 11) {
@@ -5469,17 +5388,18 @@
                 const url = `${API.consultarCPF}?cpf=${encodeURIComponent(cpfNum)}&instituicao=IBRASE&instituto=IBRASE`;
                 const json = await fetchJsonWithTimeout(url, {}, 6000);
                 const item = Array.isArray(json) ? json[0] : json;
-                const dados = item?.result || item?.dados || item;
-                const nomeEncontrado = dados?.nome_da_pf || dados?.nome || dados?.aluno_nome;
+                const hubRawR = (item?.result && typeof item.result === 'object') ? item.result : null;
+                const hubOkR = (hubRawR && hubRawR.status !== false && hubRawR.return !== 'NOK') ? hubRawR : null;
+                const nomeEncontrado = String(hubOkR?.nome_da_pf || item?.aluno_nome || item?.nome || item?.dados?.nome || '').trim();
 
                 if (nomeEncontrado && nomeInput) {
                     nomeInput.value = nomeEncontrado;
                     if (statusEl) {
-                        statusEl.style.color = 'var(--c-verde-escuro)';
+                        statusEl.style.color = 'var(--c-laranja-texto)';
                         statusEl.textContent = `✓ Responsável identificado: ${nomeEncontrado}`;
                     }
                 } else if (statusEl) {
-                    statusEl.style.color = 'var(--c-marrom-verm)';
+                    statusEl.style.color = 'var(--c-alerta-texto)';
                     statusEl.textContent = 'CPF não localizado previamente. Preencha o nome completo.';
                     if (nomeInput && !nomeInput.value) nomeInput.focus();
                 }
@@ -5509,7 +5429,7 @@
 
         function setupPhoneMask() {
             setupChkMesmoWhatsapp();
-            const phoneInputs = document.querySelectorAll('#mat_whatsapp, input[name="whatsapp"], input[name="telefone"], input[name="resp_whatsapp"]');
+            const phoneInputs = document.querySelectorAll('#mat_whatsapp, #solicitacao_whatsapp, input[name="whatsapp"], input[name="telefone"], input[name="resp_whatsapp"]');
             phoneInputs.forEach(input => {
                 input.setAttribute('maxlength', '15');
                 input.addEventListener('input', (e) => {
@@ -5563,7 +5483,7 @@
         let _cpfConfirmadoPeloUsuario = null;
 
         // Utilitário infalível: fetch com timeout que cobre conexão E parsing do JSON
-        async function fetchJsonWithTimeout(url, opts = {}, timeoutMs = 8000) {
+        async function fetchJsonWithTimeout(url, opts = {}, timeoutMs = 20000) {
             const ctrl = new AbortController();
             const timer = setTimeout(() => ctrl.abort(), timeoutMs);
             try {
@@ -5578,9 +5498,26 @@
             }
         }
 
+
+        function obterIdadeMinGlobalAtiva() {
+            const lista = (typeof _prefetchedProjetos !== 'undefined' && Array.isArray(_prefetchedProjetos) && _prefetchedProjetos.length > 0)
+                ? _prefetchedProjetos
+                : [];
+            const ativos = lista.filter(p => p && p.ativo !== false && p.ativo !== 0 && p.ativo !== 'false');
+            if (ativos.length === 0) return null;
+            let minG = Infinity;
+            for (const p of ativos) {
+                if (p.idade_min === null || p.idade_min === undefined || p.idade_min === '') return null;
+                const n = Number(p.idade_min);
+                if (!isNaN(n) && n < minG) minG = n;
+            }
+            return minG === Infinity ? null : minG;
+        }
         // ── Executar Consulta do CPF e Matrículas Ativas ──
         async function executarConsultaCPF(cpfNum) {
             if (_isConsultandoCPF) return;
+            const _inpCpfEl = document.getElementById('inputCPF');
+            if (_inpCpfEl?._timer) clearTimeout(_inpCpfEl._timer);
 
             // Validação de padrões falsos e sequências repetidas
             if (!validarCPF(cpfNum)) {
@@ -5605,14 +5542,47 @@
                     if (inputNascNovo) inputNascNovo.focus();
                     return;
                 }
-                if (idadeVal < 6) {
-                    mostrarFeedback('error', 'A idade mínima permitida para matrícula é de 6 anos completos.');
+                const minGlobal = obterIdadeMinGlobalAtiva();
+                if (minGlobal !== null && idadeVal < minGlobal) {
+                    mostrarFeedback('error', `A idade mínima permitida nos projetos ativos é de ${minGlobal} anos completos.`);
                     if (inputNascNovo) inputNascNovo.focus();
                     return;
                 }
 
-                // Prossegue INSTANTANEAMENTE sem refazer consultas na rede!
-                const { dadosAluno, matriculasEncontradas, nomeAluno, temNomeBanco } = _lastCpfCache;
+                // Se ainda não há nome na base local, consulta a Receita enviando data_nascimento (DD/MM/AAAA)
+                let { dadosAluno, matriculasEncontradas, nomeAluno, temNomeBanco } = _lastCpfCache;
+                if (!temNomeBanco) {
+                    _isConsultandoCPF = true;
+                    const btnConsultar = document.getElementById('btnConsultarCPF');
+                    if (btnConsultar) btnConsultar.disabled = true;
+                    mostrarFeedback('loading', 'Confirmando dados oficiais...');
+                    try {
+                        const pD = dataDigitada.split('-');
+                        const dataBR = pD.length === 3 ? `${pD[2]}/${pD[1]}/${pD[0]}` : dataDigitada;
+                        const urlHub2 = `${API.consultarCPF}?cpf=${encodeURIComponent(cpfNum)}&data_nascimento=${encodeURIComponent(dataBR)}&instituicao=IBRASE&instituto=IBRASE&t=${Date.now()}`;
+                        const resHub2 = await fetchJsonWithTimeout(urlHub2, {}, 5000);
+                        if (resHub2) {
+                            const item2 = Array.isArray(resHub2) ? resHub2[0] : resHub2;
+                            const hubRaw2 = (item2?.result && typeof item2.result === 'object') ? item2.result : null;
+                            const hubOk2 = (hubRaw2 && hubRaw2.status !== false && hubRaw2.return !== 'NOK') ? hubRaw2 : null;
+                            const nomeRetornado = String(hubOk2?.nome_da_pf || item2?.aluno_nome || item2?.nome || item2?.dados?.nome || '').trim();
+                            if (nomeRetornado) {
+                                _lastCpfCache.nomeAluno = nomeRetornado;
+                                _lastCpfCache.temNomeBanco = nomeRetornado;
+                                nomeAluno = nomeRetornado;
+                                temNomeBanco = nomeRetornado;
+                            }
+                            if (item2?.dados_recentes) {
+                                dadosAluno = { ...(dadosAluno || {}), dados_recentes: item2.dados_recentes };
+                                _lastCpfCache.dadosAluno = dadosAluno;
+                            }
+                        }
+                    } finally {
+                        _isConsultandoCPF = false;
+                        if (btnConsultar) btnConsultar.disabled = false;
+                    }
+                }
+
                 currentMatriculasList = (currentMatriculasList && currentMatriculasList.length > 0)
                     ? currentMatriculasList
                     : (matriculasEncontradas || []);
@@ -5628,7 +5598,7 @@
                     nasc_oficial: dataDigitada
                 };
 
-                mostrarFeedback('success', `Data confirmada (${idadeVal} anos)! Redirecionando...`);
+                mostrarFeedback('success', temNomeBanco ? `Identificado: ${nomeAluno}` : `Data confirmada (${idadeVal} anos)! Redirecionando...`);
                 setTimeout(() => apresentarPainelDoAluno(), 200);
                 return;
             }
@@ -5688,7 +5658,13 @@
                 if (resCPF) {
                     const json = resCPF;
                     const item = Array.isArray(json) ? json[0] : json;
-                    dadosAluno = item?.result || item?.dados || item;
+                    const hubRaw = (item?.result && typeof item.result === 'object') ? item.result : null;
+                    const hubOk = (hubRaw && hubRaw.status !== false && hubRaw.return !== 'NOK') ? hubRaw : null;
+                    dadosAluno = {
+                        ...(typeof item?.dados === 'object' && item.dados ? item.dados : {}),
+                        ...(typeof item === 'object' && item ? item : {}),
+                        ...(hubOk || {})
+                    };
                     if (item?.projetos_inscritos_ids) dadosAluno.projetos_inscritos_ids = item.projetos_inscritos_ids;
                     if (item?.dados_recentes) dadosAluno.dados_recentes = item.dados_recentes;
                     if (Array.isArray(item?.matriculas)) matriculasViaConsultarCpf = item.matriculas;
@@ -5713,9 +5689,9 @@
 
                 currentMatriculasList = matriculasEncontradas;
 
-                const temNomeBanco = dadosAluno?.nome_da_pf || dadosAluno?.nome || dadosAluno?.aluno_nome || (matriculasEncontradas[0]?.aluno_nome);
+                const temNomeBanco = String(dadosAluno?.nome_da_pf || dadosAluno?.aluno_nome || dadosAluno?.nome || matriculasEncontradas[0]?.aluno_nome || '').trim();
                 const nomeAluno = temNomeBanco || 'Novo Participante';
-                let nascAluno = dadosAluno?.data_nascimento || dadosAluno?.nascimento || (matriculasEncontradas[0]?.data_nascimento) || '';
+                let nascAluno = String(dadosAluno?.data_nascimento || dadosAluno?.nascimento || dadosAluno?.dados_recentes?.data_nascimento || matriculasEncontradas[0]?.data_nascimento || '').trim();
 
                 const foiLocalizado = Boolean(temNomeBanco || matriculasEncontradas.length > 0);
 
@@ -5754,8 +5730,9 @@
                             if (inputNascNovo) inputNascNovo.focus();
                             return;
                         }
-                        if (idadeVal < 6) {
-                            mostrarFeedback('error', 'A idade mínima permitida para matrícula é de 6 anos completos.');
+                        const minGlobal = obterIdadeMinGlobalAtiva();
+                        if (minGlobal !== null && idadeVal < minGlobal) {
+                            mostrarFeedback('error', `A idade mínima permitida nos projetos ativos é de ${minGlobal} anos completos.`);
                             if (inputNascNovo) inputNascNovo.focus();
                             return;
                         }
@@ -5862,28 +5839,15 @@
             
             const allNucleos = [...(_cacheNucleos || []), ...(NUCLEOS_CATALOGO_OFICIAL || [])];
             
-            // 1. Procura núcleo correspondente por ID rigoroso primeiro
+            // 1. Procura núcleo correspondente exclusivamente por ID rigoroso
             let nucleoEncontrado = null;
             if (item.nucleo_id) {
                 nucleoEncontrado = allNucleos.find(n => n && String(n.id) === String(item.nucleo_id));
             }
-            if (!nucleoEncontrado && item.projeto_id) {
-                const nNome = (item.nucleo_nome || item.nucleo || item.bairro || '').trim().toLowerCase();
-                if (nNome) {
-                    nucleoEncontrado = allNucleos.find(n => 
-                        n && String(n.projeto_id) === String(item.projeto_id) &&
-                        n.nome && String(n.nome).trim().toLowerCase() === nNome
-                    );
-                }
-            }
-            if (!nucleoEncontrado) {
-                const nNome = (item.nucleo_nome || item.nucleo || item.bairro || '').trim().toLowerCase();
-                if (nNome) {
-                    nucleoEncontrado = allNucleos.find(n => n && n.nome && String(n.nome).trim().toLowerCase() === nNome);
-                }
-            }
 
-            const nucNome = item.nucleo_nome || item.nucleo || (nucleoEncontrado ? nucleoEncontrado.nome : null) || (item.bairro || 'Núcleo Central');
+            const allEspacos = (_cacheEspacos && _cacheEspacos.length > 0) ? _cacheEspacos : (typeof ESPACOS_CATALOGO_OFICIAL !== 'undefined' ? ESPACOS_CATALOGO_OFICIAL : []);
+            const cidTreino = item.cidade_treino || (nucleoEncontrado ? resolverCidadeDoNucleo(nucleoEncontrado, allEspacos) : '') || '';
+            const nucNome = item.nucleo_nome || item.nucleo || (nucleoEncontrado ? nucleoEncontrado.nome : null) || item.bairro_escolhido || (item.nucleo_id ? 'Núcleo #' + item.nucleo_id : 'Núcleo Central');
 
             // 2. Determina modalidade_id e nome (com fallback inteligente)
             const modId = item.modalidade_id || (nucleoEncontrado ? nucleoEncontrado.modalidade_id : null);
@@ -5905,21 +5869,22 @@
                 modNome = 'Futebol de Campo';
             }
 
-            // 3. Determina projeto
+            // 3. Determina projeto estritamente por ID
             let projNome = item.projeto_nome || item.projeto;
             if (!projNome) {
                 const pId = item.projeto_id || (nucleoEncontrado ? nucleoEncontrado.projeto_id : null);
-                if (pId && currentProjectsList && currentProjectsList.length > 0) {
-                    const pFound = currentProjectsList.find(p => String(p.id) === String(pId));
+                if (pId) {
+                    const fontesProj = [...(currentProjectsList || []), ...(typeof PROJETOS_CATALOGO_OFICIAL !== 'undefined' ? PROJETOS_CATALOGO_OFICIAL : [])];
+                    const pFound = fontesProj.find(p => p && String(p.id) === String(pId));
                     if (pFound) projNome = pFound.nome || pFound.title;
                 }
                 if (!projNome && pId) {
-                    projNome = (pId === 5 ? 'IMPETO' : (pId === 4 ? 'IBRASE' : 'Projeto Oficial IBRASE'));
+                    projNome = 'Projeto Oficial IBRASE';
                 }
             }
             if (!projNome) projNome = 'IBRASE';
 
-            return { nucNome, modNome, projNome, modId };
+            return { nucNome, modNome, projNome, modId, cidTreino };
         }
 
         function renderizarMatriculasExistentes() {
@@ -5963,12 +5928,12 @@
 
                     bannerHtml = `
                         <div class="window-edit-banner window-edit-unlocked">
-                            <span>🟢 Edição Liberada: restam <strong>${remH}h ${remM}min</strong></span>
+                            <span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px; margin-right: 4px;" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>Edição Liberada: restam <strong>${remH}h ${remM}min</strong></span>
                             <span style="font-size: 11px;">Alterações refletem direto na ficha</span>
                         </div>
                     `;
                     botaoAcaoHtml = `
-                        <button type="button" class="btn-edit-action" onclick="iniciarEdicaoMatricula('${matId}')">
+                        <button type="button" class="btn-edit-action" onclick="iniciarEdicaoMatricula('${escapeQuotes(matId)}')">
                             <i data-lucide="edit-3" style="width: 15px; height: 15px;"></i>
                             <span>Editar Meus Dados</span>
                         </button>
@@ -5976,12 +5941,12 @@
                 } else {
                     bannerHtml = `
                         <div class="window-edit-banner window-edit-locked">
-                            <span>🔒 Prazo de edição direta expirado (+6 horas)</span>
+                            <span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px; margin-right: 4px;" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Prazo de edição expirado (+6 horas)</span>
                             <span style="font-size: 11px;">Solicite alteração à coordenação</span>
                         </div>
                     `;
                     botaoAcaoHtml = `
-                        <button type="button" class="btn-request-action" onclick="abrirModalSolicitacao('${matId}', '${escapeQuotes(item.aluno_nome || currentStudentData?.nome)}')">
+                        <button type="button" class="btn-request-action" onclick="abrirModalSolicitacao('${escapeQuotes(matId)}', '${escapeQuotes(item.aluno_nome || currentStudentData?.nome)}')">
                             <i data-lucide="help-circle" style="width: 15px; height: 15px;"></i>
                             <span>Solicitar Edição ao Pedagógico</span>
                         </button>
@@ -5993,8 +5958,8 @@
                 card.innerHTML = `
                     <div class="history-item-top">
                         <div>
-                            <span style="font-size: 11px; font-weight: 800; color: var(--c-marrom-claro); text-transform: uppercase;">Inscrição Ativa #${matId}</span>
-                            <div class="history-proj-title">${projNome}</div>
+                            <span style="font-size: 11px; font-weight: 800; color: var(--c-laranja-escuro); text-transform: uppercase;">Inscrição Ativa #${escapeHTML(matId)}</span>
+                            <div class="history-proj-title">${escapeHTML(projNome)}</div>
                         </div>
                         <span class="history-badge-active">Confirmada</span>
                     </div>
@@ -6002,14 +5967,14 @@
                     ${bannerHtml}
 
                     <div class="history-details-grid">
-                        <span><strong>Núcleo:</strong> ${nucNome}</span>
-                        <span><strong>Modalidade:</strong> ${modNome}</span>
-                        <span><strong>Turno:</strong> ${turno}</span>
+                        <span><strong>Núcleo:</strong> ${escapeHTML(nucNome)}</span>
+                        <span><strong>Modalidade:</strong> ${escapeHTML(modNome)}</span>
+                        <span><strong>Turno:</strong> ${escapeHTML(turno)}</span>
                         <span><strong>Data Registro:</strong> ${item.created_at ? new Date(item.created_at).toLocaleDateString('pt-BR') : 'Hoje'}</span>
                     </div>
 
                     <div class="history-actions-row">
-                        <button type="button" class="btn-pdf-print-clean" onclick="emitirFichaOficialPDF('${matId}')">
+                        <button type="button" class="btn-pdf-print-clean" onclick="emitirFichaOficialPDF('${escapeQuotes(matId)}')">
                             <i data-lucide="printer" style="width: 15px; height: 15px;"></i>
                             <span>Baixar Ficha Oficial (PDF)</span>
                         </button>
@@ -6030,41 +5995,150 @@
             const btnEnviar = document.getElementById('btnEnviarWhatsAppPedagogico');
             if (!modal) return;
 
+            const showSolFeedback = (ok, msg) => {
+                const fb = document.getElementById('solicitacaoFeedbackBox');
+                if (!fb) return;
+                fb.style.display = 'block';
+                if (ok) {
+                    fb.style.background = '#ecfdf5';
+                    fb.style.color = '#065f46';
+                    fb.style.border = '1px solid #a7f3d0';
+                } else {
+                    fb.style.background = '#fef2f2';
+                    fb.style.color = '#991b1b';
+                    fb.style.border = '1px solid #fecaca';
+                }
+                fb.textContent = msg;
+            };
+
             if (btnFechar) btnFechar.onclick = () => { modal.style.display = 'none'; };
             modal.onclick = (e) => { if (e.target === modal) modal.style.display = 'none'; };
 
             if (btnEnviar) {
-                btnEnviar.onclick = () => {
-                    const motivo = document.getElementById('solicitacao_motivo')?.value.trim();
-                    const zapRetorno = document.getElementById('solicitacao_whatsapp')?.value.trim();
+                btnEnviar.onclick = async () => {
+                    const motEl = document.getElementById('solicitacao_motivo');
+                    const zapEl = document.getElementById('solicitacao_whatsapp');
+                    const motivo = (motEl?.value || '').trim();
+                    const zapRetorno = (zapEl?.value || '').trim();
 
-                    if (!motivo) {
-                        alert('Por favor, descreva brevemente o que você deseja alterar.');
-                        document.getElementById('solicitacao_motivo')?.focus();
+                    if (motivo.length < 5) {
+                        showSolFeedback(false, 'Por favor, descreva com mais detalhes o que deseja alterar (mínimo 5 caracteres).');
+                        motEl?.focus();
+                        return;
+                    }
+                    if (zapRetorno && typeof validarTelefone === 'function' && !validarTelefone(zapRetorno)) {
+                        showSolFeedback(false, 'Informe um telefone/WhatsApp válido com DDD (ex: (21) 99876-5432) ou deixe em branco.');
+                        zapEl?.focus();
                         return;
                     }
 
-                    const matId = matriculaParaSolicitarEdicao?.id || '';
-                    const alunoNome = matriculaParaSolicitarEdicao?.aluno_nome || currentStudentData?.nome || '';
-                    const alunoCpf = formatarCPF(currentStudentData?.cpf || '');
+                    const mObj = matriculaParaSolicitarEdicao || {};
+                    const matId = String(mObj.id || mObj.matricula || '').trim();
+                    const cpfLimpo = String(mObj.aluno_cpf || mObj.cpf || currentStudentData?.cpf || '').replace(/\D/g, '');
+                    const alunoNome = String(mObj.aluno_nome || mObj.nome || currentStudentData?.nome || '').trim();
+                    const rsl = (typeof resolverDadosMatricula === 'function') ? resolverDadosMatricula(mObj) : {};
 
-                    const textoMensagem = `Olá, Coordenação Pedagógica da IBRASE!\n\nSolicito autorização para alteração cadastral referente à matrícula #${matId}.\n\nParticipante: ${alunoNome}\nCPF: ${alunoCpf}\nContato: ${zapRetorno}\n\nO que desejo alterar:\n${motivo}`;
+                    const payloadSol = {
+                        instituto: 'IBRASE',
+                        matricula_id: matId,
+                        is_evento: Boolean(mObj.is_evento || rsl?.isEventoItem),
+                        projeto_id: mObj.projeto_id ? Number(mObj.projeto_id) : null,
+                        projeto_nome: rsl?.projNome || mObj.projeto_nome || null,
+                        nucleo_id: (mObj.local_evento_id || mObj.nucleo_id) ? Number(mObj.local_evento_id || mObj.nucleo_id) : null,
+                        nucleo_nome: rsl?.nucNome || mObj.nucleo_nome || null,
+                        modalidade_id: (mObj.modalidade_id || rsl?.modId) ? Number(mObj.modalidade_id || rsl?.modId) : null,
+                        modalidade_nome: rsl?.modNome || mObj.modalidade_nome || null,
+                        aluno_nome: alunoNome,
+                        aluno_cpf: cpfLimpo,
+                        whatsapp_retorno: zapRetorno.replace(/\D/g, ''),
+                        motivo
+                    };
 
-                    const zapUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(textoMensagem)}`;
-                    window.open(zapUrl, '_blank');
-                    modal.style.display = 'none';
+                    const fbBox = document.getElementById('solicitacaoFeedbackBox');
+                    if (fbBox) fbBox.style.display = 'none';
+
+                    btnEnviar.disabled = true;
+                    btnEnviar.innerHTML = '<i data-lucide="loader-2" class="spin" style="width: 17px; height: 17px;"></i><span>Enviando...</span>';
+                    if (window.lucide) lucide.createIcons();
+
+                    const ctrl = new AbortController();
+                    const timer = setTimeout(() => ctrl.abort(), 15000);
+                    try {
+                        const resp = await fetch(API.enviarSolicitacaoEdicao, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payloadSol),
+                            signal: ctrl.signal
+                        });
+                        const data = await resp.json().catch(() => null);
+                        if (!resp.ok || !data || !data.success) {
+                            throw new Error(data?.message || ('Falha ao registrar solicitação (HTTP ' + resp.status + ')'));
+                        }
+
+                        const prot = data.protocolo || ('#' + data.id);
+                        showSolFeedback(true, `Solicitação registrada com sucesso (${prot})! Seu pedido já consta na fila da Coordenação Pedagógica da IBRASE.`);
+                        if (motEl) motEl.disabled = true;
+                        if (zapEl) zapEl.disabled = true;
+                        btnEnviar.style.display = 'none';
+
+                        document.querySelectorAll('.btn-request-action').forEach((cardBtn) => {
+                            const oc = cardBtn.getAttribute('onclick') || '';
+                            if (matId && oc.includes("'" + matId + "'")) {
+                                cardBtn.innerHTML = '<i data-lucide="check-circle" style="width: 15px; height: 15px;"></i><span>Solicitação Enviada (' + prot + ')</span>';
+                            }
+                        });
+                        if (window.lucide) lucide.createIcons();
+                    } catch (err) {
+                        console.error('Erro ao registrar solicitação:', err);
+                        showSolFeedback(false, 'Não foi possível enviar sua solicitação agora (' + (err?.message || 'erro de rede') + '). Tente novamente.');
+                        btnEnviar.disabled = false;
+                        btnEnviar.innerHTML = '<i data-lucide="send" style="width: 17px; height: 17px;"></i><span>Enviar Solicitação</span>';
+                        if (window.lucide) lucide.createIcons();
+                    } finally {
+                        clearTimeout(timer);
+                    }
                 };
             }
         }
 
         function abrirModalSolicitacao(matId, nomeAluno) {
-            matriculaParaSolicitarEdicao = currentMatriculasList.find(m => String(m.id) === String(matId)) || { id: matId, aluno_nome: nomeAluno };
-            const lbl = document.getElementById('modalMatriculaId');
-            if (lbl) lbl.textContent = '#' + matId;
+            matriculaParaSolicitarEdicao = (currentMatriculasList || []).find(m => String(m.id) === String(matId)) || { id: matId, aluno_nome: nomeAluno };
+            const isEvModal = Boolean(matriculaParaSolicitarEdicao?.is_evento);
+            const displayIdModal = isEvModal ? (matriculaParaSolicitarEdicao?.inscricao_id_legado || matId) : matId;
+
+            const descEl = document.getElementById('modalSolicitarDesc');
+            if (descEl) {
+                descEl.innerHTML = isEvModal
+                    ? `Esta inscrição pertence ao evento oficial <strong id="modalMatriculaId">#${escapeHTML(String(displayIdModal))}</strong>. Informe abaixo o que deseja alterar para análise da Coordenação Pedagógica da IBRASE.`
+                    : `O prazo de edição direta e imediata (6 horas) já encerrou para a matrícula <strong id="modalMatriculaId">#${escapeHTML(String(displayIdModal))}</strong>. Para preservar a segurança e o planejamento pedagógico, informe abaixo o que deseja alterar para análise da Coordenação Pedagógica da IBRASE.`;
+            } else {
+                const lbl = document.getElementById('modalMatriculaId');
+                if (lbl) lbl.textContent = '#' + displayIdModal;
+            }
+
             const mot = document.getElementById('solicitacao_motivo');
-            if (mot) mot.value = '';
+            if (mot) {
+                mot.value = '';
+                mot.disabled = false;
+            }
             const zap = document.getElementById('solicitacao_whatsapp');
-            if (zap) zap.value = formatarTelefoneValor(matriculaParaSolicitarEdicao.whatsapp || '');
+            const zapOrig = matriculaParaSolicitarEdicao.whatsapp || matriculaParaSolicitarEdicao.telefone || currentStudentData?.dados_recentes?.whatsapp || '';
+            if (zap) {
+                zap.value = formatarTelefoneValor(zapOrig);
+                zap.disabled = false;
+            }
+            const fbBox = document.getElementById('solicitacaoFeedbackBox');
+            if (fbBox) {
+                fbBox.style.display = 'none';
+                fbBox.textContent = '';
+            }
+            const btnEnviar = document.getElementById('btnEnviarWhatsAppPedagogico');
+            if (btnEnviar) {
+                btnEnviar.style.display = 'inline-flex';
+                btnEnviar.disabled = false;
+                btnEnviar.innerHTML = '<i data-lucide="send" style="width: 17px; height: 17px;"></i><span>Enviar Solicitação</span>';
+                if (window.lucide) lucide.createIcons();
+            }
             const mod = document.getElementById('modalSolicitarEdicao');
             if (mod) mod.style.display = 'flex';
         }
@@ -6257,7 +6331,10 @@
                 preencherSelect('mat_turno', mat.turno);
 
                 carregarCidadesDoProjeto(projId);
-                const cidAlvo = mat.cidade_treino || mat.cidade || '';
+                const _allNucEd = [...(_cacheNucleos || []), ...(typeof NUCLEOS_CATALOGO_OFICIAL !== 'undefined' ? NUCLEOS_CATALOGO_OFICIAL : [])];
+                const _allEspEd = (_cacheEspacos && _cacheEspacos.length > 0) ? _cacheEspacos : (typeof ESPACOS_CATALOGO_OFICIAL !== 'undefined' ? ESPACOS_CATALOGO_OFICIAL : []);
+                const _nucEd = mat.nucleo_id ? _allNucEd.find(n => n && String(n.id) === String(mat.nucleo_id)) : null;
+                const cidAlvo = mat.cidade_treino || (_nucEd ? resolverCidadeDoNucleo(_nucEd, _allEspEd) : '') || '';
                 const selectCid = document.getElementById('select_cidade_filtro');
                 if (selectCid) {
                     if (cidAlvo && selectCid.querySelector(`option[value="${cidAlvo}"]`)) {
@@ -6266,15 +6343,12 @@
                     carregarModalidadesDaCidade(selectCid.value, projId);
 
                     setTimeout(() => {
-                        const targetModId = mat.modalidade_id;
-                        const targetModNome = mat.modalidade_nome || mat.modalidade;
+                        const targetModId = mat.modalidade_id || (_nucEd ? _nucEd.modalidade_id : null);
                         const modCards = document.querySelectorAll('.modalidade-sport-card');
                         let foundCard = null;
                         modCards.forEach(card => {
                             const cModId = card.getAttribute('data-mod-id');
-                            const cTitle = card.querySelector('.mod-title')?.textContent?.trim().toLowerCase();
                             if (targetModId && String(cModId) === String(targetModId)) foundCard = card;
-                            else if (!foundCard && targetModNome && cTitle === targetModNome.toLowerCase()) foundCard = card;
                         });
                         if (foundCard) foundCard.click();
 
@@ -6336,7 +6410,7 @@
         ];
 
         // ── Pré-carregamento Antecipado de Projetos (0ms de espera ao entrar) ──
-        let _prefetchedProjetos = [...PROJETOS_CATALOGO_OFICIAL];
+        let _prefetchedProjetos = null;
         function prefetchProjetos() {
             if (_prefetchedProjetos) return;
             const url = API.buscarProjetos;
@@ -6345,7 +6419,7 @@
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ instituto: 'IBRASE', instituicao: 'IBRASE' })
-            }, 15000).then(data => {
+            }, 20000).then(data => {
                 if (data) {
                     const lista = Array.isArray(data) ? (data[0]?.projetos || data) : (data?.projetos || []);
                     if (lista && lista.length > 0) _prefetchedProjetos = lista;
@@ -6385,7 +6459,7 @@
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ instituto: 'IBRASE', instituicao: 'IBRASE' })
-                }, 8000);
+                }, 20000);
                 let projetos = Array.isArray(data) ? (data[0]?.projetos || data) : (data?.projetos || []);
                 if (!projetos || projetos.length === 0) {
                     console.warn("Rede demorou ou oscilou. Carregando catálogo oficial de projetos de segurança.");
@@ -6394,7 +6468,7 @@
                 currentProjectsList = projetos;
 
                 if (!projetos || projetos.length === 0) {
-                    container.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; padding: 24px 20px; color: var(--c-marrom-verm); font-weight: 700; border: 1.5px dashed var(--border-pencil); border-radius: var(--radius-input);"><p style="margin-bottom:8px;">Não foi possível carregar os projetos no momento devido a uma oscilação na sua conexão.</p><button type="button" class="btn-action-pencil" onclick="carregarProjetosParaAluno(currentStudentData?.idade)" style="margin:0 auto;padding:8px 16px;font-size:12px;cursor:pointer;">Tentar Novamente</button></div>';
+                    container.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; padding: 24px 20px; color: var(--c-alerta-texto); font-weight: 700; border: 1px solid var(--border-pencil); border-radius: var(--radius-input);"><p style="margin-bottom:8px;">Não foi possível carregar os projetos no momento devido a uma oscilação na sua conexão.</p><button type="button" class="btn-action-pencil" onclick="carregarProjetosParaAluno(currentStudentData?.idade)" style="margin:0 auto;padding:8px 16px;font-size:12px;cursor:pointer;">Tentar Novamente</button></div>';
                     return;
                 }
 
@@ -6404,6 +6478,7 @@
 
                 // Garante dados de núcleos e espaços disponíveis para validação rigorosa (mantendo o loader visível)
                 await garantirCachesCarregados();
+                if (currentMatriculasList && currentMatriculasList.length > 0) renderizarMatriculasExistentes();
 
                 // IDs de projetos já inscritos (por matrícula ativa)
                 const idsInscritos = currentStudentData?.projetos_inscritos_ids || [];
@@ -6461,7 +6536,7 @@
                     if (jaInscrito) {
                         statusBadge = `<span class="badge-already-enrolled"><i data-lucide="check" style="width: 12px; height: 12px;"></i> Já Inscrito</span>`;
                     } else if (!naFaixa) {
-                        statusBadge = `<span class="badge-age-tag" style="color: var(--c-marrom-verm); border-color: rgba(137,57,6,0.2);">Idade fora da faixa</span>`;
+                        statusBadge = `<span class="badge-age-tag" style="color: var(--c-alerta-texto); border-color: rgba(137,57,6,0.2);">Idade fora da faixa</span>`;
                     } else if (min !== null && max !== null) {
                         statusBadge = `<span class="badge-age-tag">Faixa: ${min} a ${max} anos</span>`;
                     } else if (min !== null) {
@@ -6476,10 +6551,10 @@
                         <div class="project-tile-top">
                             <div class="project-badge-row">
                                 ${statusBadge}
-                                <span style="font-size: 11px; font-weight: 800; color: var(--c-verde-escuro);">IBRASE</span>
+                                <span style="font-size: 11px; font-weight: 800; color: var(--c-laranja-texto);">IBRASE</span>
                             </div>
-                            <h4 class="project-name-clean">${p.nome}</h4>
-                            <p class="project-desc-clean">${p.descricao || 'Atividades esportivas, disciplina e desenvolvimento de cidadania.'}</p>
+                            <h4 class="project-name-clean">${escapeHTML(p.nome)}</h4>
+                            <p class="project-desc-clean">${escapeHTML(p.descricao || 'Atividades esportivas, disciplina e desenvolvimento de cidadania.')}</p>
                         </div>
                         <button 
                             type="button" 
@@ -6495,7 +6570,7 @@
                 });
 
                 if (totalProjetosExibidos === 0) {
-                    container.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; padding: 20px; color: var(--c-marrom-verm); font-weight: 700;">Nenhum projeto com núcleos e vagas abertas no momento.</div>';
+                    container.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; padding: 20px; color: var(--c-alerta-texto); font-weight: 700;">Nenhum projeto com núcleos e vagas abertas no momento.</div>';
                     return;
                 }
 
@@ -6508,7 +6583,7 @@
                     carregarProjetosParaAluno(currentStudentData?.idade);
                     return;
                 }
-                container.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; padding: 24px 20px; color: var(--c-marrom-verm); font-weight: 700; border: 1.5px dashed var(--border-pencil); border-radius: var(--radius-input);"><p style="margin-bottom:8px;">Erro ao carregar projetos. Tente novamente.</p><button type="button" class="btn-action-pencil" onclick="carregarProjetosParaAluno(currentStudentData?.idade)" style="margin:0 auto;padding:8px 16px;font-size:12px;cursor:pointer;">Tentar Novamente</button></div>';
+                container.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; padding: 24px 20px; color: var(--c-alerta-texto); font-weight: 700; border: 1px solid var(--border-pencil); border-radius: var(--radius-input);"><p style="margin-bottom:8px;">Erro ao carregar projetos. Tente novamente.</p><button type="button" class="btn-action-pencil" onclick="carregarProjetosParaAluno(currentStudentData?.idade)" style="margin:0 auto;padding:8px 16px;font-size:12px;cursor:pointer;">Tentar Novamente</button></div>';
             }
         }
 
@@ -6634,6 +6709,8 @@
             const isMenor = (idadeAtual !== null && idadeAtual !== undefined) ? (idadeAtual < 18) : false;
             const blocoResp = document.getElementById('blocoResponsavel');
             blocoResp.style.display = isMenor ? 'block' : 'none';
+            const blocoAdulto = document.getElementById('blocoAdultoInfo');
+            if (blocoAdulto) blocoAdulto.style.display = isMenor ? 'none' : 'block';
             document.getElementById('mat_resp_cpf').required = isMenor;
             document.getElementById('mat_resp_nome').required = isMenor;
             const respWhatsEl = document.getElementById('mat_resp_whatsapp');
@@ -6690,7 +6767,7 @@
             if (cidadesArr.length === 0) {
                 selectCid.innerHTML = '<option value="">Nenhuma localidade ativa encontrada para este projeto</option>';
                 if (modContainer) {
-                    modContainer.innerHTML = '<div style="grid-column: 1 / -1; color: var(--text-muted); font-size: 13px; padding: 20px; text-align: center; border: 1.5px dashed var(--border-pencil); border-radius: var(--radius-input);">Nenhum núcleo ativo com vagas abertas para este projeto no momento.</div>';
+                    modContainer.innerHTML = '<div style="grid-column: 1 / -1; color: var(--text-muted); font-size: 13px; padding: 20px; text-align: center; border: 1px solid var(--border-pencil); border-radius: var(--radius-input);">Nenhum núcleo ativo com vagas abertas para este projeto no momento.</div>';
                 }
                 return;
             }
@@ -6725,64 +6802,40 @@
         }
 
 
-        // ── Helper de Ícones e Animações de Modalidades Esportivas ──
-        function obterIconeModalidade(nome) {
+        // ── Ícones Lineares de Modalidades Esportivas ──
+        function _sportSvg(pathBody) {
+            return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${pathBody}</svg>`;
+        }
+        function obterSvgEsportePorNome(nome) {
             const n = (nome || '').toLowerCase();
-            if (n.includes('futebol de campo') || n.includes('futebol society') || n.includes('campo')) {
-                return { emoji: '⚽', classe: 'anim-bounce-ball' };
+            if (n.includes('futebol') || n.includes('futsal') || n.includes('society') || n.includes('campo')) {
+                return _sportSvg('<circle cx="12" cy="12" r="9"/><polygon points="12 7 15.8 9.8 14.3 14.3 9.7 14.3 8.2 9.8"/><line x1="12" y1="3" x2="12" y2="7"/><line x1="20.5" y1="9.2" x2="15.8" y2="9.8"/><line x1="17.3" y1="19.3" x2="14.3" y2="14.3"/><line x1="6.7" y1="19.3" x2="9.7" y2="14.3"/><line x1="3.5" y1="9.2" x2="8.2" y2="9.8"/>');
             }
-            if (n.includes('futsal') || n.includes('futebol de salão')) {
-                return { emoji: '⚽', classe: 'anim-bounce-ball' };
+            if (n.includes('funcional') || n.includes('crossfit') || n.includes('musculação') || n.includes('musculacao') || n.includes('fitness')) {
+                return _sportSvg('<path d="M6.5 6.5l11 11"/><path d="M21 21l-1-1"/><path d="M3 3l1 1"/><path d="M18 22l4-4"/><path d="M2 6l4-4"/><path d="M3 10l7-7"/><path d="M14 21l7-7"/>');
             }
-            if (n.includes('funcional') || n.includes('treinamento funcional') || n.includes('crossfit') || n.includes('musculação')) {
-                return { emoji: '🏋️', classe: 'anim-pulse-weight' };
+            if (n.includes('corrida') || n.includes('atletismo') || n.includes('caminhada') || n.includes('maratona') || n.includes('ciclismo') || n.includes('bike')) {
+                return _sportSvg('<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>');
             }
-            if (n.includes('corrida') || n.includes('atletismo') || n.includes('maratona')) {
-                return { emoji: '🏃', classe: 'anim-run-fast' };
+            if (n.includes('jiu') || n.includes('judô') || n.includes('judo') || n.includes('karatê') || n.includes('karate') || n.includes('taekwondo') || n.includes('luta') || n.includes('boxe') || n.includes('muay') || n.includes('kickboxing') || n.includes('capoeira')) {
+                return _sportSvg('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>');
             }
-            if (n.includes('jiu-jitsu') || n.includes('jiu jitsu') || n.includes('judô') || n.includes('judo') || n.includes('karatê') || n.includes('karate') || n.includes('taekwondo') || n.includes('luta')) {
-                return { emoji: '🥋', classe: 'anim-martial' };
+            if (n.includes('vôlei') || n.includes('volei') || n.includes('basquete') || n.includes('handebol') || n.includes('tênis') || n.includes('tenis') || n.includes('padel')) {
+                return _sportSvg('<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6c4.2 3.2 4.2 9.6 0 12.8"/><path d="M18.4 5.6c-4.2 3.2-4.2 9.6 0 12.8"/><line x1="12" y1="3" x2="12" y2="21"/>');
             }
-            if (n.includes('boxe') || n.includes('muay thai') || n.includes('kickboxing')) {
-                return { emoji: '🥊', classe: 'anim-punch' };
+            if (n.includes('natação') || n.includes('natacao') || n.includes('hidro') || n.includes('aquático') || n.includes('surf') || n.includes('bodyboard')) {
+                return _sportSvg('<path d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M7 7l3-3 3 3"/>');
             }
-            if (n.includes('vôlei') || n.includes('voleibol') || n.includes('volei')) {
-                return { emoji: '🏐', classe: 'anim-bounce-ball' };
-            }
-            if (n.includes('basquete') || n.includes('basquetebol')) {
-                return { emoji: '🏀', classe: 'anim-bounce-ball' };
-            }
-            if (n.includes('natação') || n.includes('natacao') || n.includes('hidroginástica') || n.includes('aquático')) {
-                return { emoji: '🏊', classe: 'anim-swim' };
-            }
-            if (n.includes('ginástica') || n.includes('ginastica') || n.includes('pilates') || n.includes('yoga') || n.includes('alongamento')) {
-                return { emoji: '🤸', classe: 'anim-bounce-ball' };
-            }
-            if (n.includes('balé') || n.includes('bale') || n.includes('dança') || n.includes('danca') || n.includes('zumba') || n.includes('ritmos')) {
-                return { emoji: '💃', classe: 'anim-dance' };
-            }
-            if (n.includes('capoeira')) {
-                return { emoji: '🤸‍♂️', classe: 'anim-martial' };
-            }
-            if (n.includes('skate') || n.includes('patins')) {
-                return { emoji: '🛹', classe: 'anim-skate' };
-            }
-            if (n.includes('tênis') || n.includes('tenis') || n.includes('beach tennis') || n.includes('padel')) {
-                return { emoji: '🎾', classe: 'anim-bounce-ball' };
-            }
-            if (n.includes('ciclismo') || n.includes('bike') || n.includes('bicicleta')) {
-                return { emoji: '🚴', classe: 'anim-run-fast' };
-            }
-            if (n.includes('handebol')) {
-                return { emoji: '🤾', classe: 'anim-bounce-ball' };
+            if (n.includes('balé') || n.includes('bale') || n.includes('dança') || n.includes('danca') || n.includes('zumba') || n.includes('ritmos') || n.includes('ginástica') || n.includes('ginastica') || n.includes('pilates') || n.includes('yoga') || n.includes('alongamento')) {
+                return _sportSvg('<circle cx="12" cy="5" r="2"/><path d="M12 7v6l4 4"/><path d="M12 13l-4 4"/><path d="M7 10l5 1 5-1"/>');
             }
             if (n.includes('xadrez') || n.includes('dama')) {
-                return { emoji: '♟️', classe: 'anim-pulse-weight' };
+                return _sportSvg('<rect x="4" y="4" width="16" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="4" y1="12" x2="20" y2="12"/>');
             }
-            if (n.includes('surf') || n.includes('bodyboard')) {
-                return { emoji: '🏄', classe: 'anim-swim' };
-            }
-            return { emoji: '🏅', classe: 'anim-pulse-weight' };
+            return _sportSvg('<circle cx="12" cy="9" r="6"/><path d="M8.5 14.5L7 22l5-3 5 3-1.5-7.5"/>');
+        }
+        function obterIconeModalidade(nome) {
+            return { svg: obterSvgEsportePorNome(nome) };
         }
 
         // ── ETAPA 3: CARREGA MODALIDADES REAIS DA CIDADE (Cards Elegantes com Ícone Animado) ──
@@ -6804,7 +6857,7 @@
             atualizarPerguntasExtrasDaModalidade(null, null);
 
             if (!cidadeEscolhida) {
-                modContainer.innerHTML = '<div style="grid-column: 1 / -1; color: var(--text-muted); font-size: 13px; padding: 20px; text-align: center; border: 1.5px dashed var(--border-pencil); border-radius: var(--radius-input);">Selecione a cidade acima para carregar as modalidades disponíveis.</div>';
+                modContainer.innerHTML = '<div style="grid-column: 1 / -1; color: var(--text-muted); font-size: 13px; padding: 20px; text-align: center; border: 1px solid var(--border-pencil); border-radius: var(--radius-input);">Selecione a cidade acima para carregar as modalidades disponíveis.</div>';
                 return;
             }
 
@@ -6842,7 +6895,7 @@
             });
 
             if (filtrados.length === 0) {
-                modContainer.innerHTML = '<div style="grid-column: 1 / -1; color: var(--text-muted); font-size: 13px; padding: 20px; text-align: center; border: 1.5px dashed var(--border-pencil); border-radius: var(--radius-input);">Nenhuma modalidade esportiva com vagas abertas para esta cidade neste projeto.</div>';
+                modContainer.innerHTML = '<div style="grid-column: 1 / -1; color: var(--text-muted); font-size: 13px; padding: 20px; text-align: center; border: 1px solid var(--border-pencil); border-radius: var(--radius-input);">Nenhuma modalidade esportiva com vagas abertas para esta cidade neste projeto.</div>';
                 return;
             }
 
@@ -6868,7 +6921,7 @@
 
             const modalidadesArr = Array.from(modalidadesMap.values());
             if (modalidadesArr.length === 0) {
-                modContainer.innerHTML = '<div style="grid-column: 1 / -1; color: var(--text-muted); font-size: 13px; padding: 20px; text-align: center; border: 1.5px dashed var(--border-pencil); border-radius: var(--radius-input);">Nenhuma modalidade esportiva disponível para esta localidade.</div>';
+                modContainer.innerHTML = '<div style="grid-column: 1 / -1; color: var(--text-muted); font-size: 13px; padding: 20px; text-align: center; border: 1px solid var(--border-pencil); border-radius: var(--radius-input);">Nenhuma modalidade esportiva disponível para esta localidade.</div>';
                 return;
             }
 
@@ -6880,10 +6933,12 @@
 
                 const card = document.createElement('div');
                 card.className = 'modalidade-sport-card';
+                card.setAttribute('role', 'button');
+                card.setAttribute('tabindex', '0');
                 card.setAttribute('data-mod-id', mod.id || '');
                 card.innerHTML = `
                     <div class="mod-icon-wrapper">
-                        <span class="mod-icon-symbol ${iconInfo.classe}">${iconInfo.emoji}</span>
+                        <span class="mod-icon-symbol">${iconInfo.svg}</span>
                     </div>
                     <div class="mod-info-wrap">
                         <div class="mod-title">${escapeHTML(mod.nome)}</div>
@@ -6931,7 +6986,7 @@
 
             const ativos = (nucleosDaMod || []).filter(n => n.ativo !== false && n.ativo !== 0 && n.ativo !== 'false');
             if (ativos.length === 0) {
-                container.innerHTML = '<div style="grid-column: 1 / -1; color: var(--text-muted); font-size: 13px; padding: 20px; text-align: center; border: 1.5px dashed var(--border-pencil); border-radius: var(--radius-input);">Nenhum núcleo ativo com vagas abertas para esta modalidade no momento.</div>';
+                container.innerHTML = '<div style="grid-column: 1 / -1; color: var(--text-muted); font-size: 13px; padding: 20px; text-align: center; border: 1px solid var(--border-pencil); border-radius: var(--radius-input);">Nenhum núcleo ativo com vagas abertas para esta modalidade no momento.</div>';
                 return;
             }
 
@@ -6968,6 +7023,9 @@
 
                 const card = document.createElement('div');
                 card.className = 'nucleo-square-tile' + (esgotadoParaAluno ? ' esgotado' : '');
+                card.setAttribute('role', 'button');
+                card.setAttribute('tabindex', esgotadoParaAluno ? '-1' : '0');
+                if (esgotadoParaAluno) card.setAttribute('aria-disabled', 'true');
                 card.setAttribute('data-id', n.id);
                 card.innerHTML = `
                     <div class="tile-check-pill">${esgotadoParaAluno ? '✕' : '✓'}</div>
@@ -6977,7 +7035,7 @@
                     </div>
                     <div class="tile-bairro-title">${escapeHTML(bairroNome)}</div>
                     <div class="tile-ref-info">
-                        <i data-lucide="map-pin" style="width: 12px; height: 12px; color: var(--c-marrom-claro); flex-shrink: 0;"></i>
+                        <i data-lucide="map-pin" style="width: 12px; height: 12px; color: var(--c-laranja-escuro); flex-shrink: 0;"></i>
                         <span>${escapeHTML(refLocal)}</span>
                     </div>
                 `;
@@ -7141,7 +7199,10 @@
                 payload.timestamp = new Date().toISOString();
                 payload.aceite_eletronico = true;
                 payload.aceite_eletronico_em = new Date().toISOString();
-                if (payload.laudo_medico_url) {
+                if (Array.isArray(window._uploadedDocUrls) && window._uploadedDocUrls.length > 0) {
+                    payload.laudo_medico_url = window._uploadedDocUrls[0];
+                    payload.documentos_urls = JSON.stringify(window._uploadedDocUrls);
+                } else if (payload.laudo_medico_url) {
                     payload.documentos_urls = JSON.stringify([payload.laudo_medico_url]);
                 }
                 delete payload.email_confirm;
@@ -7201,7 +7262,7 @@
                     try {
                         const cpfLimpo = String(payload.aluno_cpf).replace(/\D/g, '');
                         const checkUrl = `${API.buscarMatriculas}&cpf=${encodeURIComponent(cpfLimpo)}`;
-                        const checkResp = await fetchJsonWithTimeout(checkUrl, {}, 6000);
+                        const checkResp = await fetchJsonWithTimeout(checkUrl, {}, 20000);
                         const checkLista = Array.isArray(checkResp) ? checkResp : (checkResp?.data || checkResp?.value || []);
                         matExistente = checkLista.find(m => {
                             const mCpf = String(m.aluno_cpf || m.cpf || '').replace(/\D/g, '');
@@ -7219,7 +7280,7 @@
                     payload.modo_edicao = true;
                 }
 
-                // Validação final de vagas antes do envio (vagas base + 10% reserva)
+                // Validação final de vagas antes do envio (vagas base + 50% reserva)
                 const nucleoAlvoId = payload.nucleo_id || document.getElementById('hidden_nucleo_id')?.value;
                 if (nucleoAlvoId) {
                     const todosNucleos = (_cacheNucleos && _cacheNucleos.length > 0) ? _cacheNucleos : [...NUCLEOS_CATALOGO_OFICIAL];
@@ -7257,20 +7318,14 @@
                             }
                         }
 
-                        // 1. Envio principal via form-urlencoded para o webhook matriculaatualizar
+                        // Envio único oficial via form-urlencoded para o webhook matriculaatualizar
                         const resp = await fetch(API.atualizarMatricula, {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
                             body: params.toString()
                         });
+                        if (!resp.ok) throw new Error('Falha ao atualizar matrícula (HTTP ' + resp.status + ')');
                         json = await resp.json().catch(() => ({}));
-
-                        // 2. Envio redundante via JSON para o webhook matriculaatualizar
-                        fetch(API.atualizarMatricula, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify(payload)
-                        }).catch(() => {});
 
                     } else {
                         const resp = await fetch(API.enviarMatricula, {
@@ -7278,8 +7333,18 @@
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify(payload)
                         });
+                        if (!resp.ok) throw new Error('Falha ao registrar matrícula (HTTP ' + resp.status + ')');
                         json = await resp.json().catch(() => ({}));
-                        numMatricula = json.id || json.matricula || json.n_inscricao || Math.floor(100000 + Math.random() * 900000);
+                        numMatricula = json.id || json.matricula || json.n_inscricao || null;
+                        if (!numMatricula && payload.aluno_cpf) {
+                            try {
+                                const checkResp = await fetchJsonWithTimeout(`${API.buscarMatriculas}&cpf=${encodeURIComponent(payload.aluno_cpf)}`, {}, 12000);
+                                const checkLista = Array.isArray(checkResp) ? checkResp : (checkResp?.data || checkResp?.value || []);
+                                const achada = checkLista.find(m => String(m.projeto_id || '') === String(payload.projeto_id || ''));
+                                if (achada && (achada.id || achada.matricula)) numMatricula = achada.id || achada.matricula;
+                            } catch (_) {}
+                        }
+                        if (!numMatricula) numMatricula = 'REG-' + String(Date.now()).slice(-6);
                         payload.id = numMatricula;
 
                         // Incrementa contagem de inscritos no cache local para bloqueio imediato
@@ -7310,7 +7375,7 @@
                         const tit = document.getElementById('sucessoTitulo');
                         if (tit) tit.textContent = 'Matrícula Realizada com Sucesso!';
                         const desc = document.getElementById('sucessoDesc');
-                        if (desc) desc.textContent = 'Sua inscrição oficial foi confirmada e registrada no banco de dados da IBRASE.';
+                        if (desc) desc.textContent = 'Sua inscrição foi confirmada pelo IBRASE.';
                     }
 
                     document.getElementById('sucessoNumeroMatricula').textContent = `Matrícula Oficial: #${numMatricula}`;
@@ -7422,16 +7487,11 @@
                     return false;
                 }
 
-                // 3. Validação estrita da Data de Nascimento e Idade Mínima de 6 Anos
+                // 3. Validação estrita da Data de Nascimento e Faixa Dinâmica do Projeto
                 const nascInput = document.getElementById('mat_nasc');
                 const idadeCalculada = calcularIdade(nascInput?.value);
-                if (idadeCalculada === null || isNaN(idadeCalculada) || idadeCalculada < 0) {
+                if (idadeCalculada === null || isNaN(idadeCalculada) || idadeCalculada < 0 || idadeCalculada > 120) {
                     alert('Por favor, informe uma data de nascimento válida.');
-                    nascInput?.focus();
-                    return false;
-                }
-                if (idadeCalculada < 6) {
-                    alert(`Inscrição bloqueada: A data informada indica ${idadeCalculada} anos.\nA idade mínima permitida para matrícula é de 6 anos completos.`);
                     nascInput?.focus();
                     return false;
                 }
@@ -7551,7 +7611,7 @@
                     return false;
                 }
 
-                // Valida se o núcleo escolhido possui vagas (capacidade base + 10% reserva)
+                // Valida se o núcleo escolhido possui vagas (capacidade base + 50% reserva)
                 const todosNucleos = (_cacheNucleos && _cacheNucleos.length > 0) ? _cacheNucleos : [...NUCLEOS_CATALOGO_OFICIAL];
                 const nucleoEscolhido = todosNucleos.find(n => String(n.id) === String(nId));
                 if (nucleoEscolhido) {
@@ -7604,7 +7664,7 @@
         // ── Atualização Dinâmica de Idade e Responsável Legal ──
         
         // ── Higienização Estrita de Data de Nascimento (Impede Anos Futuros) ──
-        function sanitizarDataNascimento(input) {
+        function sanitizarDataNascimento(input, isBlur = false) {
             if (!input || !input.value) return true;
             const v = input.value;
             const partes = v.split('-');
@@ -7615,7 +7675,12 @@
             const dStr = String(hoje.getDate()).padStart(2, '0');
             const hojeStr = `${anoAtual}-${mStr}-${dStr}`;
 
-            if (isNaN(ano) || ano > anoAtual || v > hojeStr) {
+            // Aguarda completar os 4 dígitos do ano durante a digitação no teclado (0001..0999)
+            if (!isBlur && !isNaN(ano) && ano > 0 && ano < 1000) {
+                return true;
+            }
+
+            if (isNaN(ano) || ano > anoAtual || (ano >= 1000 && v > hojeStr)) {
                 input.value = '';
                 alert(`Data de nascimento inválida! O ano informado (${ano}) não pode ser posterior ao ano atual (${anoAtual}). Selecione uma data válida.`);
                 setTimeout(() => input.focus(), 50);
@@ -7645,41 +7710,47 @@
             nascInput.max = hojeStr;
             nascInput.min = minAnoStr;
 
-            nascInput.addEventListener('change', () => sanitizarDataNascimento(nascInput));
-            nascInput.addEventListener('blur', () => sanitizarDataNascimento(nascInput));
+            nascInput.addEventListener('change', () => sanitizarDataNascimento(nascInput, false));
+            nascInput.addEventListener('blur', () => sanitizarDataNascimento(nascInput, true));
 
             const inputNascNovo = document.getElementById('inputNascNovo');
             if (inputNascNovo) {
                 inputNascNovo.max = hojeStr;
                 inputNascNovo.min = minAnoStr;
 
-                inputNascNovo.addEventListener('change', () => sanitizarDataNascimento(inputNascNovo));
-                inputNascNovo.addEventListener('blur', () => sanitizarDataNascimento(inputNascNovo));
+                inputNascNovo.addEventListener('change', () => sanitizarDataNascimento(inputNascNovo, false));
+                inputNascNovo.addEventListener('blur', () => sanitizarDataNascimento(inputNascNovo, true));
 
                 inputNascNovo.addEventListener('input', () => {
                     const fb = document.getElementById('feedbackIdadeNovo');
                     if (!fb) return;
                     if (!inputNascNovo.value) { fb.style.display = 'none'; return; }
-                    
+
                     const partes = inputNascNovo.value.split('-');
-                    if (parseInt(partes[0], 10) > anoAtual) {
-                        sanitizarDataNascimento(inputNascNovo);
+                    const ano = parseInt(partes[0], 10);
+                    if (!isNaN(ano) && ano > 0 && ano < 1000) {
+                        fb.style.display = 'none';
+                        return;
+                    }
+                    if (!isNaN(ano) && ano > anoAtual) {
+                        sanitizarDataNascimento(inputNascNovo, false);
                         return;
                     }
 
                     const id = calcularIdade(inputNascNovo.value);
                     fb.style.display = 'block';
-                    if (id === null || id < 0) {
-                        fb.style.color = 'var(--c-marrom-verm)';
+                    const minG = obterIdadeMinGlobalAtiva();
+                    if (id === null || id < 0 || id > 120) {
+                        fb.style.color = 'var(--c-alerta-texto)';
                         fb.textContent = 'Data de nascimento inválida (ano futuro).';
-                    } else if (id < 6) {
-                        fb.style.color = 'var(--c-marrom-verm)';
-                        fb.textContent = `Idade: ${id} ano(s). Idade mínima permitida: 6 anos.`;
+                    } else if (minG !== null && id < minG) {
+                        fb.style.color = 'var(--c-alerta-texto)';
+                        fb.textContent = `Idade: ${id} ano(s). Idade mínima nos projetos ativos: ${minG} anos.`;
                     } else if (id < 18) {
-                        fb.style.color = 'var(--c-verde-escuro)';
+                        fb.style.color = 'var(--c-laranja-texto)';
                         fb.textContent = `Idade: ${id} anos (Menor de idade — Requer dados do Responsável Legal).`;
                     } else {
-                        fb.style.color = 'var(--c-verde-escuro)';
+                        fb.style.color = 'var(--c-laranja-texto)';
                         fb.textContent = `Idade: ${id} anos (Maior de idade).`;
                     }
                 });
@@ -7689,12 +7760,20 @@
                 if (!nascInput.value) {
                     const blocoResp = document.getElementById('blocoResponsavel');
                     if (blocoResp) blocoResp.style.display = 'none';
+                    const blocoAdulto = document.getElementById('blocoAdultoInfo');
+                    if (blocoAdulto) blocoAdulto.style.display = 'none';
                     ['mat_resp_nome', 'mat_resp_cpf', 'mat_resp_whatsapp'].forEach(id => {
                         const el = document.getElementById(id);
                         if (el) el.required = false;
                     });
                     const fb = document.getElementById('feedbackIdadeMat');
                     if (fb) fb.style.display = 'none';
+                    return;
+                }
+                const anoMat = parseInt((nascInput.value || '').split('-')[0], 10);
+                if (!isNaN(anoMat) && anoMat > 0 && anoMat < 1000) {
+                    const fbPartial = document.getElementById('feedbackIdadeMat');
+                    if (fbPartial) fbPartial.style.display = 'none';
                     return;
                 }
                 const idade = calcularIdade(nascInput.value);
@@ -7709,20 +7788,24 @@
                 }
                 fb.style.display = 'block';
 
-                if (idade === null || isNaN(idade) || idade < 0) {
-                    fb.style.color = 'var(--c-marrom-verm)';
+                if (idade === null || isNaN(idade) || idade < 0 || idade > 120) {
+                    fb.style.color = 'var(--c-alerta-texto)';
                     fb.textContent = 'Data de nascimento inválida (ano futuro ou incorreto).';
                     return;
                 }
 
-                if (idade < 6) {
-                    fb.style.color = 'var(--c-marrom-verm)';
-                    fb.textContent = `Idade calculada: ${idade} ano(s). A idade mínima permitida é de 6 anos completos.`;
-                    return;
+                const minProj = (currentSelectedProject && currentSelectedProject.idade_min !== null && currentSelectedProject.idade_min !== undefined && currentSelectedProject.idade_min !== '') ? Number(currentSelectedProject.idade_min) : null;
+                const maxProj = (currentSelectedProject && currentSelectedProject.idade_max !== null && currentSelectedProject.idade_max !== undefined && currentSelectedProject.idade_max !== '') ? Number(currentSelectedProject.idade_max) : null;
+                if (minProj !== null && !isNaN(minProj) && idade < minProj) {
+                    fb.style.color = 'var(--c-alerta-texto)';
+                    fb.textContent = `Idade calculada: ${idade} ano(s). O projeto selecionado exige mínimo de ${minProj} anos.`;
+                } else if (maxProj !== null && !isNaN(maxProj) && idade > maxProj) {
+                    fb.style.color = 'var(--c-alerta-texto)';
+                    fb.textContent = `Idade calculada: ${idade} ano(s). O projeto selecionado permite até ${maxProj} anos.`;
+                } else {
+                    fb.style.color = 'var(--c-laranja-texto)';
+                    fb.textContent = `Idade calculada: ${idade} ano(s) completos.`;
                 }
-
-                fb.style.color = 'var(--c-verde-escuro)';
-                fb.textContent = `Idade calculada: ${idade} ano(s) completos.`;
 
                 if (currentStudentData) currentStudentData.idade = idade;
                 const isMenor = idade < 18;
@@ -7745,6 +7828,9 @@
 
         function resetDocDropzone() {
             _docDropzoneFiles = [];
+            window._uploadedDocUrls = [];
+            const _urlEl = document.getElementById('laudo_medico_url');
+            if (_urlEl) _urlEl.value = '';
             const list = document.getElementById('dropzone-files-list');
             if (list) list.innerHTML = '';
             const countMsg = document.getElementById('dropzone-count-msg');
@@ -7771,10 +7857,15 @@
                     countMsg.style.display = _docDropzoneFiles.length > 0 ? 'block' : 'none';
                 }
 
+                const urls = _docDropzoneFiles.map(f => f._uploadedUrl).filter(Boolean);
+                window._uploadedDocUrls = urls;
+                const urlElSync = document.getElementById('laudo_medico_url');
+                if (urlElSync) urlElSync.value = urls[0] || '';
                 if (_docDropzoneFiles.length === 0) {
                     if (hiddenBase64) hiddenBase64.value = '';
                     return;
                 }
+                uploadDropzoneFilesToStorage();
 
                 const promises = _docDropzoneFiles.map(file => {
                     return new Promise(resolve => {
@@ -7791,10 +7882,51 @@
                 });
 
                 Promise.all(promises).then(base64List => {
-                    if (hiddenBase64) {
+                    if (hiddenBase64 && (!window._uploadedDocUrls || window._uploadedDocUrls.length < _docDropzoneFiles.length)) {
                         hiddenBase64.value = JSON.stringify(base64List);
                     }
                 });
+            }
+            window._uploadedDocUrls = [];
+            async function uploadDropzoneFilesToStorage() {
+                const urlEl = document.getElementById('laudo_medico_url');
+                const b64El = document.getElementById('documentos_base64');
+                const files = Array.isArray(_docDropzoneFiles) ? _docDropzoneFiles : [];
+                if (files.length === 0) {
+                    window._uploadedDocUrls = [];
+                    if (urlEl) urlEl.value = '';
+                    return;
+                }
+                for (const file of files) {
+                    if (file._uploadedUrl) continue;
+                    try {
+                        const b64 = await new Promise((res, rej) => {
+                            const r = new FileReader();
+                            r.onload = () => { const s = String(r.result || ''); res(s.includes(',') ? s.split(',')[1] : s); };
+                            r.onerror = rej;
+                            r.readAsDataURL(file);
+                        });
+                        const safeName = `ibrase_laudo_${Date.now()}_${Math.random().toString(36).slice(2, 6)}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+                        const resp = await fetch('https://w.ibrase.com.br/webhook/upload-storage', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ bucket: 'matriculas-laudos', fileName: safeName, mimeType: file.type || 'application/pdf', base64: b64 })
+                        });
+                        if (resp.ok) {
+                            const j = await resp.json().catch(() => ({}));
+                            const url = j?.url || j?.publicUrl || j?.data?.url || '';
+                            if (url) file._uploadedUrl = url;
+                        }
+                    } catch (err) {
+                        console.warn('Upload storage fallback:', err);
+                    }
+                }
+                const urls = _docDropzoneFiles.map(f => f._uploadedUrl).filter(Boolean);
+                window._uploadedDocUrls = urls;
+                if (urlEl) urlEl.value = urls[0] || '';
+                if (b64El && _docDropzoneFiles.length > 0 && urls.length === _docDropzoneFiles.length) {
+                    b64El.value = '';
+                }
             }
 
             function renderList() {
@@ -7899,20 +8031,10 @@
         let _timerContadorRetorno = null;
 
         function iniciarContadorRetornoPainel() {
-            if (_timerContadorRetorno) clearInterval(_timerContadorRetorno);
-            let seg = 300;
-            const elCont = document.getElementById('sucessoContadorSegundos');
-            if (elCont) elCont.textContent = '300';
-
-            _timerContadorRetorno = setInterval(() => {
-                seg--;
-                if (elCont) elCont.textContent = String(seg);
-                if (seg <= 0) {
-                    clearInterval(_timerContadorRetorno);
-                    _timerContadorRetorno = null;
-                    retornarAoPainelAlunoAposMatricula();
-                }
-            }, 1000);
+            if (_timerContadorRetorno) {
+                clearInterval(_timerContadorRetorno);
+                _timerContadorRetorno = null;
+            }
         }
 
         function retornarAoPainelAlunoAposMatricula() {
@@ -8083,12 +8205,15 @@
 
             const win = window.open('', '_blank');
             if (win) {
-                win.document.write(`<!DOCTYPE html><html><head><title>${tituloInicial}</title></head><body style="font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:90vh;"><div style="text-align:center;"><h2>⏳ Gerando Ficha Oficial de Matrícula...</h2><p style="color:#666;">Buscando registros autenticados da IBRASE.</p></div></body></html>`);
+                win.document.write(`<!DOCTYPE html><html><head><title>${escapeHTML(tituloInicial)}</title></head><body style="font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:90vh;"><div style="text-align:center;"><h2>Gerando Ficha Oficial de Matrícula...</h2><p style="color:#666;">Buscando registros autenticados da IBRASE.</p></div></body></html>`);
                 win.document.close();
                 try { win.document.title = tituloInicial; } catch(e){}
             }
 
             try {
+                if ((!_cacheNucleos || _cacheNucleos.length === 0 || !_cacheEspacos || _cacheEspacos.length === 0) && typeof garantirCachesCarregados === 'function') {
+                    await garantirCachesCarregados();
+                }
                 if (!matData) {
                     const resp = await fetch(`${API.buscarMatriculaId}?id=${encodeURIComponent(matId)}&instituto=IBRASE`);
                     const json = await resp.json();
@@ -8102,377 +8227,7 @@
             }
         }
 
-        function gerarFichaPDFOficialIBRASE(d, winTarget) {
-            const win = winTarget || window.open('', '_blank');
-            if (!win) {
-                alert('Por favor, permita pop-ups no seu navegador para emitir a Ficha de Matrícula em PDF.');
-                return;
-            }
-
-            const resolvido = resolverDadosMatricula(d);
-            const numMatricula = String(d.id || d.matricula || d.n_inscricao || '000000');
-            const projNome = resolvido.projNome;
-            const nucNome = resolvido.nucNome;
-            const modNome = resolvido.modNome;
-            const turno = d.turno && !['A','B','C','D'].includes(d.turno) ? d.turno : 'A Definir';
-
-            const nAluno = d.aluno_nome || d.nome || currentStudentData?.nome || 'Não informado';
-            const cAluno = formatarCPF(d.aluno_cpf || d.cpf || currentStudentData?.cpf || '');
-            
-            // Sanitização de Data de Nascimento e Idade (corrige anos anômalos da base)
-            let rawDNasc = d.data_nascimento || '';
-            let rawIdade = d.idade;
-
-            let anoValido = false;
-            if (rawDNasc) {
-                const yearMatch = rawDNasc.match(/(?:19|20)\d{2}/);
-                if (yearMatch) anoValido = true;
-            }
-
-            if (!anoValido || rawIdade > 120 || rawIdade < 1 || !rawIdade) {
-                if (currentStudentData?.data_nascimento && /(?:19|20)\d{2}/.test(currentStudentData.data_nascimento)) {
-                    rawDNasc = currentStudentData.data_nascimento;
-                    rawIdade = currentStudentData.idade || calcularIdade(rawDNasc);
-                } else if (rawDNasc) {
-                    rawIdade = calcularIdade(rawDNasc);
-                }
-            }
-
-            let dNasc = rawDNasc;
-            if (/^\d{4}-\d{2}-\d{2}/.test(rawDNasc)) {
-                const p = rawDNasc.slice(0, 10).split('-');
-                if (parseInt(p[0], 10) > 1920) {
-                    dNasc = `${p[2]}/${p[1]}/${p[0]}`;
-                } else if (currentStudentData?.data_nascimento) {
-                    dNasc = currentStudentData.data_nascimento;
-                }
-            }
-
-            let idadeFinal = (rawIdade && rawIdade >= 1 && rawIdade <= 120) ? rawIdade : null;
-            if (!idadeFinal) {
-                const cIdade = calcularIdade(dNasc);
-                if (cIdade !== null && cIdade >= 1 && cIdade <= 120) {
-                    idadeFinal = cIdade;
-                } else if (currentStudentData?.idade && currentStudentData.idade >= 1 && currentStudentData.idade <= 120) {
-                    idadeFinal = currentStudentData.idade;
-                }
-            }
-            const idade = idadeFinal ? `${idadeFinal} anos` : 'Não informada';
-            const sexo = d.sexo || 'Não informado';
-
-            const tel = d.whatsapp || d.telefone || '';
-            const email = d.email || '';
-            const compStr = d.complemento ? ` (${d.complemento})` : '';
-            const end = `${d.endereco || ''}, ${d.numero || ''}${compStr} - ${d.bairro || ''}, ${d.cidade || ''} / ${d.uf || 'RJ'}`;
-            const cep = d.cep || '';
-
-            const tCamisa = d.tamanho_camisa || 'M';
-            const tCalcado = d.tamanho_calcado || '---';
-            const tCalca = d.tamanho_calca || '38';
-
-            const uMed = d.uso_medicacao ? (d.uso_medicacao + (d.uso_medicacao_detalhes ? ': ' + d.uso_medicacao_detalhes : '')) : 'Não';
-            const pAlerg = d.possui_alergias ? (d.possui_alergias + (d.possui_alergias_detalhes ? ': ' + d.possui_alergias_detalhes : '')) : 'Não';
-            const pSaude = d.plano_saude ? (d.plano_saude + (d.plano_saude_detalhes ? ': ' + d.plano_saude_detalhes : '')) : 'Não';
-            const aMed = d.acompan_medico ? (d.acompan_medico + (d.acompan_medico_detalhes ? ': ' + d.acompan_medico_detalhes : '')) : 'Não';
-            const rFis = d.restricao_fisica ? (d.restricao_fisica + (d.restricao_fisica_detalhes ? ': ' + d.restricao_fisica_detalhes : '')) : 'Não';
-            const nEsp = d.necessidade_especial ? (d.necessidade_especial + (d.necessidade_especial_detalhes ? ': ' + d.necessidade_especial_detalhes : '')) : 'Não';
-
-            const nResp = d.resp_nome || '';
-            const cResp = formatarCPF(d.resp_cpf || '');
-            const parResp = d.grau_parentesco || d.resp_parentesco || d.parentesco || 'Responsável Legal';
-
-            const qrUrl = 'https://ibrase.plataformaintegra.com.br/autenticador.html?id=' + numMatricula + '&inst=ibrase';
-            const qrImg = 'https://api.qrserver.com/v1/create-qr-code/?size=110x110&data=' + encodeURIComponent(qrUrl);
-            const dataHoje = new Date().toLocaleDateString('pt-BR');
-            const dataHoraHoje = new Date().toLocaleString('pt-BR');
-            const createdAtStr = d.created_at ? new Date(d.created_at).toLocaleString('pt-BR') : dataHoraHoje;
-            const updatedAtStr = d.updated_at ? new Date(d.updated_at).toLocaleString('pt-BR') : dataHoraHoje;
-            const protocolo = 'INT-' + numMatricula.padStart(6, '0') + '-' + Math.random().toString(36).substring(2, 6).toUpperCase();
-
-            // Extração de perguntas e respostas complementares
-            let extrasObj = {};
-            if (d.respostas_extras) {
-                try {
-                    extrasObj = typeof d.respostas_extras === 'string' ? JSON.parse(d.respostas_extras) : d.respostas_extras;
-                } catch(e) {
-                    extrasObj = {};
-                }
-            }
-            const extrasList = Object.values(extrasObj).filter(item => item && (item.titulo || item.pergunta) && item.resposta);
-
-            const tituloArquivo = construirNomeArquivoMatricula(d);
-            try { win.document.title = tituloArquivo; } catch(e){}
-
-            win.document.open();
-            win.document.write(`
-                <!DOCTYPE html>
-                <html lang="pt-BR">
-                <head>
-                    <meta charset="UTF-8">
-                    <title>${tituloArquivo}</title>
-                    <style>
-                        @page { size: A4; margin: 8mm 10mm; }
-                        * { box-sizing: border-box; margin: 0; padding: 0; }
-                        body { font-family: sans-serif; font-size: 9pt; color: #000; line-height: 1.3; background: #fff; padding: 10px; }
-                        .header { display: flex; align-items: center; justify-content: space-between; border-bottom: 2.5px solid #ce6200; padding-bottom: 6px; margin-bottom: 10px; }
-                        .logo-box { display: flex; align-items: center; gap: 8px; }
-                        .logo-box img { max-height: 38px; }
-                        .title-right { text-align: right; }
-                        .main-title { font-size: 13pt; font-weight: 800; color: #ce6200; }
-                        .sub-title { font-size: 8.5pt; color: #5f4514; font-weight: 600; }
-                        .box { border: 1px solid #cbd5e1; border-radius: 6px; margin-bottom: 8px; padding: 6px 10px; background: #fdfdfd; }
-                        .box-title { font-size: 8.5pt; font-weight: 800; color: #ce6200; border-bottom: 1px solid #e2e8f0; padding-bottom: 3px; margin-bottom: 6px; text-transform: uppercase; }
-                        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px 10px; }
-                        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; }
-                        .f-item { font-size: 8.5pt; }
-                        .f-lbl { font-weight: 700; color: #5f4514; }
-                        .qr-row { display: flex; align-items: center; gap: 12px; background: #f8fafc; border: 1px dashed #ce6200; padding: 6px 10px; border-radius: 6px; margin-top: 6px; }
-                        .qr-row img { width: 54px; height: 54px; }
-                        .sig-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 24px; }
-                        .sig-col { text-align: center; }
-                        .sig-line { border-top: 1.5px solid #333; margin-bottom: 4px; }
-                        .page-break { page-break-before: always; }
-                        @media print { 
-                            .no-print { display: none !important; }
-                            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-                        }
-                        /* ── DESIGN ENGINEERING & SKELETONS (EMIL KOWALSKI / UI-UX PRO MAX) ── */
-        :root {
-            --ease-out-expo: cubic-bezier(0.23, 1, 0.32, 1);
-        }
-        h1, h2, h3, .title-hero, .pane-title {
-            letter-spacing: -0.02em;
-        }
-        .desc-clean, .pane-subtitle {
-            max-width: 65ch;
-        }
-        .cpf-field-native, #studentDisplayCPF, #sucessoNumeroMatricula, .tile-vagas-badge, .tabular-nums {
-            font-variant-numeric: tabular-nums;
-        }
-        .btn-primary-clean, .btn-secondary-clean, .btn-choose-project, .btn-pdf-print-clean,
-        .btn-edit-action, .btn-request-action, .pill-btn-yn, .btn-switch-cpf {
-            transition: transform 150ms var(--ease-out-expo), background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease !important;
-        }
-        .btn-primary-clean:active:not(:disabled), .btn-secondary-clean:active:not(:disabled),
-        .btn-choose-project:active:not(:disabled), .btn-pdf-print-clean:active:not(:disabled),
-        .btn-edit-action:active:not(:disabled), .btn-request-action:active:not(:disabled),
-        .pill-btn-yn:active:not(:disabled), .project-tile:active:not(.disabled),
-        .nucleo-square-tile:active:not(.esgotado), .modalidade-sport-card:active {
-            transform: scale(0.97);
-        }
-        @keyframes portalSkeletonShimmer {
-            0% { transform: translate3d(-75%, 0, 0); }
-            100% { transform: translate3d(75%, 0, 0); }
-        }
-        @keyframes portalSkeletonBreathe {
-            0%, 100% { opacity: 0.95; }
-            50% { opacity: 0.65; }
-        }
-        .portal-skeleton {
-            position: relative;
-            overflow: hidden;
-            background: #e2e8f0;
-            border-radius: 8px;
-            animation: portalSkeletonBreathe 1.6s ease-in-out infinite;
-        }
-        .portal-skeleton::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            left: -50%;
-            width: 200%;
-            background: linear-gradient(105deg, transparent 0%, rgba(255,255,255,0.4) 35%, rgba(255,255,255,0.9) 50%, rgba(255,255,255,0.4) 65%, transparent 100%);
-            animation: portalSkeletonShimmer 1.35s cubic-bezier(0.65, 0, 0.35, 1) infinite;
-        }
-        .portal-skeleton-card {
-            background: #ffffff;
-            border: 1.5px solid var(--border-pencil);
-            border-radius: var(--radius-input);
-            padding: 18px 16px;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-        .portal-skeleton-scanline {
-            position: relative;
-            height: 2px;
-            width: 100%;
-            overflow: hidden;
-            background: rgba(148, 163, 184, 0.2);
-            border-radius: 999px;
-            margin-top: 8px;
-        }
-        .portal-skeleton-scanline::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(90deg, transparent 0%, currentColor 50%, transparent 100%);
-            animation: portalSkeletonShimmer 1.2s ease-in-out infinite;
-        }
-    </style>
-                </head>
-                <body>
-                    <div class="header">
-                        <div class="logo-box">
-                            <img src="https://plataformaintegra.com.br/logo_ibrase.png" alt="IBRASE">
-                            <span style="font-weight:bold;color:#cbac69;">×</span>
-                            <img src="https://plataformaintegra.com.br/logo_integra_simbolo.gif" alt="INTEGRA">
-                        </div>
-                        <div class="title-right">
-                            <div class="main-title">FICHA OFICIAL DE MATRÍCULA</div>
-                            <div class="sub-title">Instituto Brasileiro de Sociologia e Estatística (IBRASE)</div>
-                        </div>
-                    </div>
-
-                    <div class="box" style="background:#fff8eb;border-color:#ce6200;">
-                        <div class="grid-3">
-                            <div class="f-item"><span class="f-lbl">Nº Matrícula:</span> <strong>#${numMatricula}</strong></div>
-                            <div class="f-item"><span class="f-lbl">Projeto:</span> <strong>${projNome}</strong></div>
-                            <div class="f-item"><span class="f-lbl">Modalidade:</span> <strong>${modNome}</strong></div>
-                            <div class="f-item"><span class="f-lbl">Núcleo:</span> ${nucNome}</div>
-                            <div class="f-item"><span class="f-lbl">Turno:</span> ${turno}</div>
-                            <div class="f-item"><span class="f-lbl">Data de Emissão:</span> ${dataHoje}</div>
-                        </div>
-                    </div>
-
-                    <div class="box">
-                        <div class="box-title">1. Dados Cadastrais do Participante</div>
-                        <div class="grid-3">
-                            <div class="f-item"><span class="f-lbl">Nome:</span> ${nAluno}</div>
-                            <div class="f-item"><span class="f-lbl">CPF:</span> ${cAluno}</div>
-                            <div class="f-item"><span class="f-lbl">Nascimento:</span> ${dNasc || '---'}</div>
-                            <div class="f-item"><span class="f-lbl">Idade:</span> ${idade}</div>
-                            <div class="f-item"><span class="f-lbl">Sexo:</span> ${sexo}</div>
-                            <div class="f-item"><span class="f-lbl">Telefone:</span> ${tel || '---'}</div>
-                        </div>
-                    </div>
-
-                    <div class="box">
-                        <div class="box-title">2. Endereço e Contato</div>
-                        <div class="grid-2">
-                            <div class="f-item"><span class="f-lbl">Endereço:</span> ${end}</div>
-                            <div class="f-item"><span class="f-lbl">CEP:</span> ${cep}</div>
-                            <div class="f-item"><span class="f-lbl">E-mail:</span> ${email || 'Não informado'}</div>
-                        </div>
-                    </div>
-
-                    <div class="box">
-                        <div class="box-title">3. Fardamento e Histórico de Saúde</div>
-                        <div class="grid-3">
-                            <div class="f-item"><span class="f-lbl">Camisa:</span> <strong>${tCamisa}</strong></div>
-                            <div class="f-item"><span class="f-lbl">Bermuda:</span> <strong>${tCalca}</strong></div>
-                            <div class="f-item"><span class="f-lbl">Calçado:</span> <strong>Nº ${tCalcado}</strong></div>
-                            <div class="f-item"><span class="f-lbl">Medicamento:</span> ${uMed}</div>
-                            <div class="f-item"><span class="f-lbl">Alergias:</span> ${pAlerg}</div>
-                            <div class="f-item"><span class="f-lbl">Plano de Saúde:</span> ${pSaude}</div>
-                            <div class="f-item"><span class="f-lbl">Tratamento Médico:</span> ${aMed}</div>
-                            <div class="f-item"><span class="f-lbl">Restrição Física:</span> ${rFis}</div>
-                            <div class="f-item"><span class="f-lbl">Necessidade Especial:</span> ${nEsp}</div>
-                        </div>
-                    </div>
-
-                    ${extrasList.length > 0 ? `
-                    <div class="box">
-                        <div class="box-title">4. Informações Complementares da Modalidade</div>
-                        <div class="grid-2">
-                            ${extrasList.map(item => `
-                                <div class="f-item"><span class="f-lbl">${escapeHTML(item.titulo || item.pergunta)}:</span> <strong>${escapeHTML(item.resposta)}</strong></div>
-                            `).join('')}
-                        </div>
-                    </div>` : ''}
-
-                    ${nResp ? `
-                    <div class="box">
-                        <div class="box-title">${extrasList.length > 0 ? '5' : '4'}. Responsável Legal (Menor de Idade)</div>
-                        <div class="grid-3">
-                            <div class="f-item"><span class="f-lbl">Nome Responsável:</span> ${nResp}</div>
-                            <div class="f-item"><span class="f-lbl">CPF:</span> ${cResp}</div>
-                            <div class="f-item"><span class="f-lbl">Parentesco:</span> ${parResp}</div>
-                        </div>
-                    </div>` : ''}
-
-                    <div class="qr-row">
-                        <img src="${qrImg}" alt="QR Autenticador">
-                        <div>
-                            <div style="font-weight:800;font-size:8.5pt;color:#ce6200;">AUTENTICAÇÃO DIGITAL OFICIAL</div>
-                            <div style="font-size:7.5pt;color:#555;">Validação eletrônica da inscrição no banco de dados da instituição IBRASE.</div>
-                            <div style="font-size:7.5pt;font-family:monospace;margin-top:2px;"><a href="${qrUrl}" target="_blank" style="color:#ce6200;text-decoration:none;">${qrUrl}</a></div>
-                        </div>
-                    </div>
-
-                    <div class="page-break"></div>
-
-                    <div class="header">
-                        <div class="logo-box">
-                            <img src="https://plataformaintegra.com.br/logo_ibrase.png" alt="IBRASE">
-                            <span style="font-weight:bold;color:#cbac69;">×</span>
-                            <img src="https://plataformaintegra.com.br/logo_integra_simbolo.gif" alt="INTEGRA">
-                        </div>
-                        <div class="title-right">
-                            <div class="main-title">DECLARAÇÃO DE RESPONSABILIDADE E TERMO DE PARTICIPAÇÃO</div>
-                            <div class="sub-title">Instituto Brasileiro de Sociologia e Estatística (IBRASE)</div>
-                        </div>
-                    </div>
-
-                    <div class="box" style="font-size:7.5pt;line-height:1.3;color:#333;text-align:justify;">
-                        <p style="margin-bottom:6px;">A presente Declaração de Responsabilidade estabelece as condições, direitos e deveres relacionados à participação nas atividades gratuitas promovidas pelo Instituto Brasileiro de Sociologia e Estatística – IBRASE, aplicando-se aos participantes maiores de idade e, no caso de menores de idade, aos seus respectivos pais ou responsáveis legais. Ao realizar a matrícula e aceitar eletronicamente este documento, o participante maior de idade ou seu responsável legal declara estar ciente e de acordo com as condições estabelecidas a seguir.</p>
-
-                        <p style="margin-bottom:4px;"><strong>1. AUTORIZAÇÃO PARA PARTICIPAÇÃO:</strong> Autorizo a participação do(a) aluno(a) nas atividades promovidas pelo IBRASE, incluindo atividades esportivas, educacionais, culturais, científicas, sociais, tecnológicas e demais ações compatíveis com os objetivos institucionais.</p>
-                        <p style="margin-bottom:6px;padding-left:10px;">1º Fica autorizada a participação em atividades, eventos, apresentações, competições, visitas técnicas. 2º Atividades externas serão previamente comunicadas. 3º Despesas com transporte, alimentação e hospedagem em atividades externas serão de responsabilidade do aluno/responsável, salvo comunicação expressa. 4º Em emergências, a equipe está autorizada a prestar os primeiros socorros e encaminhar a serviço de saúde.</p>
-
-                        <p style="margin-bottom:4px;"><strong>2. APTIDÃO, SEGURANÇA E RISCOS:</strong> Declaro que as informações de saúde são verdadeiras. Comprometo-me a informar qualquer restrição médica ou alergia.</p>
-                        <p style="margin-bottom:6px;padding-left:10px;">1º Atestados podem ser solicitados. 2º Ciente dos riscos inerentes (quedas, contusões). 3º A instituição não se exime de falhas legais. 4º A instituição adotará as medidas razoáveis de segurança.</p>
-
-                        <p style="margin-bottom:4px;"><strong>3. USO DE IMAGEM E VOZ:</strong> Autorizo o uso gratuito da imagem/voz em materiais institucionais para prestação de contas e transparência.</p>
-                        <p style="margin-bottom:6px;padding-left:10px;">1º A autorização é dada pelo responsável (se menor). 2º Uso restrito às finalidades descritas. 3º Pode ser revogado mediante solicitação.</p>
-
-                        <p style="margin-bottom:4px;"><strong>4. TRATAMENTO DE DADOS PESSOAIS (LGPD):</strong> Ciente de que os dados serão tratados para finalidades pedagógicas, de prestação de contas e controle institucional, conforme Lei nº 13.709/2018.</p>
-                        <p style="margin-bottom:6px;padding-left:10px;">1º Dados usados para relatórios, auditoria e fiscalização. 2º Armazenados pelos prazos legais. 3º Compartilhamento apenas com órgãos públicos ou parceiros por exigência legal. 4º Direitos garantidos na Política de Privacidade.</p>
-
-                        <p style="margin-bottom:4px;"><strong>5. COMPROMISSO ESCOLAR:</strong> Responsabilidade do responsável legal em manter o aluno(a) matriculado(a) em ensino regular.</p>
-                        <p style="margin-bottom:6px;padding-left:10px;">1º Participação no contraturno. 2º Sujeito à comprovação de matrícula. 3º Exige frequência mínima nas atividades.</p>
-
-                        <p style="margin-bottom:4px;"><strong>6. NORMAS DE PARTICIPAÇÃO E 7. MATERIAIS:</strong> O participante compromete-se a respeitar as orientações, zelar pelos uniformes/materiais e manter comportamento compatível.</p>
-
-                        <p style="margin-bottom:4px;"><strong>8. DECLARAÇÃO FINAL E ACEITE ELETRÔNICO:</strong> Declaro que as informações são verdadeiras. LI, COMPREENDI E ACEITO todas as condições aqui firmadas.</p>
-                    </div>
-
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px;">
-                        <div style="border: 1.5px dashed #ce6200; background: #fff8eb; padding: 8px; border-radius: 6px;">
-                            <div style="font-weight: 800; font-size: 8.5pt; color: #ce6200; margin-bottom: 4px;">✓ RESPONSÁVEL: — STATUS: VALIDADA</div>
-                            <ul style="list-style: none; font-size: 7.5pt; color: #333; line-height: 1.4;">
-                                <li>• LGPD ACEITO: ${createdAtStr}</li>
-                                <li>• Veracidade ACEITO: ${createdAtStr}</li>
-                                <li>• Origem do cadastro: Portal do Aluno</li>
-                                <li>• ID da Matrícula: #${numMatricula} | CPF: ${cAluno}</li>
-                                <li>• Protocolo: ${protocolo}</li>
-                                <li>• Aceite eletrônico: ${createdAtStr}</li>
-                            </ul>
-                            <div style="text-align: center; font-size: 7.5pt; font-weight: 800; color: #ce6200; margin-top: 8px;">ACEITE DO RESPONSÁVEL / ALUNO</div>
-                        </div>
-
-                        <div style="border: 1.5px dashed #0284c7; background: #f0f9ff; padding: 8px; border-radius: 6px;">
-                            <div style="font-weight: 800; font-size: 8.5pt; color: #0369a1; margin-bottom: 4px;">✓ COORDENADOR: — DEFERIDO</div>
-                            <ul style="list-style: none; font-size: 7.5pt; color: #333; line-height: 1.4;">
-                                <li>• Triagem & Análise: Matrícula Deferida</li>
-                                <li>• Validação Institucional: Coordenador</li>
-                                <li>• Núcleo / Turma: ${nucNome}</li>
-                                <li>• Turno: ${turno}</li>
-                                <li>• Protocolo: ${protocolo}</li>
-                                <li>• Aceite do Coordenador: ${updatedAtStr} (Via Integra Central)</li>
-                            </ul>
-                            <div style="text-align: center; font-size: 7.5pt; font-weight: 800; color: #0369a1; margin-top: 8px;">ACEITE DO COORDENADOR INSTITUCIONAL</div>
-                        </div>
-                    </div>
-
-                    <div class="no-print" style="text-align:center;margin-top:30px;">
-                        <button onclick="window.print()" style="background:#ce6200;color:#fff;border:none;padding:12px 28px;border-radius:8px;font-weight:800;font-size:14px;cursor:pointer;">🖨️ Imprimir / Salvar em PDF</button>
-                    </div>
-                </body>
-                </html>
-            `);
-            win.document.close();
-        }
+        function gerarFichaPDFOficialIBRASE() {}
 
         // ── Funções Utilitárias ──
         function formatarTelefoneValor(val) {
@@ -8587,7 +8342,6 @@
                 if (q.oculto === true || q.ativo === false) return false;
                 if (!q.modalidade_id || q.modalidade_id === 'todas') return true;
                 if (modId && String(q.modalidade_id) === String(modId)) return true;
-                if (modNome && q.modalidade_nome && String(q.modalidade_nome).trim().toLowerCase() === String(modNome).trim().toLowerCase()) return true;
                 return false;
             });
 
@@ -8615,14 +8369,15 @@
                 itemBox.style.marginBottom = '14px';
 
                 const qId = q.id || `extra_q_${idx}`;
-                const reqBadge = q.obrigatorio ? '<span class="req">*</span>' : '<span style="font-size: 11px; font-weight: normal; color: var(--c-marrom-claro);">(opcional)</span>';
+                const safeQId = escapeQuotes(qId);
+                const reqBadge = q.obrigatorio ? '<span class="req">*</span>' : '<span style="font-size: 11px; font-weight: normal; color: var(--c-laranja-escuro);">(opcional)</span>';
                 const ajudaHtml = q.ajuda ? `<div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">${escapeHTML(q.ajuda)}</div>` : '';
                 const valorAnterior = respostasAtuais[qId] || '';
 
                 let inputHtml = '';
                 if (q.tipo === 'select') {
                     inputHtml = `
-                        <select id="extra_${qId}" data-extra-field="true" data-extra-id="${qId}" data-extra-titulo="${escapeQuotes(q.titulo)}" class="field-select" ${q.obrigatorio ? 'required' : ''}>
+                        <select id="extra_${safeQId}" data-extra-field="true" data-extra-id="${safeQId}" data-extra-titulo="${escapeQuotes(q.titulo)}" class="field-select" ${q.obrigatorio ? 'required' : ''}>
                             <option value="">Selecione uma opção…</option>
                             ${(q.opcoes || []).map(opt => `<option value="${escapeQuotes(opt)}" ${valorAnterior === opt ? 'selected' : ''}>${escapeHTML(opt)}</option>`).join('')}
                         </select>
@@ -8632,7 +8387,7 @@
                         <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px;">
                             ${(q.opcoes || []).map((opt, oIdx) => `
                                 <label style="display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border: 1.5px solid var(--border-pencil); border-radius: 8px; cursor: pointer; font-size: 13px; background: #fff; transition: all 0.2s ease;">
-                                    <input type="radio" name="extra_radio_${qId}" data-extra-field="true" data-extra-id="${qId}" data-extra-titulo="${escapeQuotes(q.titulo)}" value="${escapeQuotes(opt)}" ${valorAnterior === opt ? 'checked' : ''} ${q.obrigatorio ? 'required' : ''} style="accent-color: var(--c-verde);">
+                                    <input type="radio" name="extra_radio_${safeQId}" data-extra-field="true" data-extra-id="${safeQId}" data-extra-titulo="${escapeQuotes(q.titulo)}" value="${escapeQuotes(opt)}" ${valorAnterior === opt ? 'checked' : ''} ${q.obrigatorio ? 'required' : ''} style="accent-color: var(--c-laranja);">
                                     <span>${escapeHTML(opt)}</span>
                                 </label>
                             `).join('')}
@@ -8640,16 +8395,16 @@
                     `;
                 } else if (q.tipo === 'number') {
                     inputHtml = `
-                        <input type="number" id="extra_${qId}" data-extra-field="true" data-extra-id="${qId}" data-extra-titulo="${escapeQuotes(q.titulo)}" class="field-input" placeholder="Informe o valor numérico" value="${escapeQuotes(valorAnterior)}" ${q.obrigatorio ? 'required' : ''}>
+                        <input type="number" id="extra_${safeQId}" data-extra-field="true" data-extra-id="${safeQId}" data-extra-titulo="${escapeQuotes(q.titulo)}" class="field-input" placeholder="Informe o valor numérico" value="${escapeQuotes(valorAnterior)}" ${q.obrigatorio ? 'required' : ''}>
                     `;
                 } else {
                     inputHtml = `
-                        <input type="text" id="extra_${qId}" data-extra-field="true" data-extra-id="${qId}" data-extra-titulo="${escapeQuotes(q.titulo)}" class="field-input" placeholder="Sua resposta" value="${escapeQuotes(valorAnterior)}" ${q.obrigatorio ? 'required' : ''}>
+                        <input type="text" id="extra_${safeQId}" data-extra-field="true" data-extra-id="${safeQId}" data-extra-titulo="${escapeQuotes(q.titulo)}" class="field-input" placeholder="Sua resposta" value="${escapeQuotes(valorAnterior)}" ${q.obrigatorio ? 'required' : ''}>
                     `;
                 }
 
                 itemBox.innerHTML = `
-                    <label class="field-label" for="extra_${qId}">
+                    <label class="field-label" for="extra_${safeQId}">
                         ${escapeHTML(q.titulo)} ${reqBadge}
                     </label>
                     ${ajudaHtml}
@@ -8729,6 +8484,7 @@
                 });
                 const boxUpload = document.getElementById('boxUploadLaudo');
                 if (boxUpload) boxUpload.style.display = 'none';
+                window._uploadedDocUrls = [];
                 const urlInput = document.getElementById('laudo_medico_url');
                 if (urlInput) urlInput.value = '';
                 if (typeof window.syncNomeSocialUI === 'function') window.syncNomeSocialUI();
@@ -8882,39 +8638,6 @@
                 return true;
             };
 
-            // Upload automático para Supabase Storage quando anexar laudo médico
-            const docFileInput = document.getElementById('doc_file_input');
-            if (docFileInput) {
-                docFileInput.addEventListener('change', async function() {
-                    const file = (typeof _docDropzoneFiles !== 'undefined' && _docDropzoneFiles[0]) || (this.files && this.files[0]);
-                    if (!file) return;
-                    try {
-                        const b64 = await new Promise((res, rej) => {
-                            const r = new FileReader();
-                            r.onload = () => { const s = String(r.result || ''); res(s.includes(',') ? s.split(',')[1] : s); };
-                            r.onerror = rej;
-                            r.readAsDataURL(file);
-                        });
-                        const safeName = `${INST_META.sigla.toLowerCase()}_laudo_${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-                        const resp = await fetch('https://w.ibrase.com.br/webhook/upload-storage', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ bucket: 'matriculas-documentos', fileName: safeName, mimeType: file.type || 'application/pdf', base64: b64 })
-                        });
-                        if (resp.ok) {
-                            const j = await resp.json();
-                            const url = j?.url || j?.publicUrl || j?.data?.url || '';
-                            if (url) {
-                                const urlEl = document.getElementById('laudo_medico_url');
-                                if (urlEl) urlEl.value = url;
-                                const b64El = document.getElementById('documentos_base64');
-                                if (b64El) b64El.value = '';
-                            }
-                        }
-                    } catch(err) { console.warn('Upload storage fallback:', err); }
-                });
-            }
-
             function buildOfficialFichaHtml(d, meta, forceEvento) {
                 let ex = {};
                 if (d?.respostas_extras) {
@@ -8933,10 +8656,10 @@
                 const isEventoDoc = Boolean(forceEvento);
                 const numMat = clean(d?.id || d?.matricula) || '000000';
                 const projNome = clean(resolvido.projNome || d?.projeto_nome || (typeof currentSelectedProject !== 'undefined' && currentSelectedProject?.nome)) || meta.defaultProjeto || meta.sigla;
-                const nucNome = clean(resolvido.nucNome || d?.nucleo_nome || d?.bairro_escolhido || d?.bairro);
+                const nucNome = clean(resolvido.nucNome || d?.nucleo_nome || d?.local_evento || d?.bairro_escolhido);
                 const modNome = clean(resolvido.modNome || d?.modalidade_nome || d?.modalidade_percurso);
                 const catNome = clean(d?.categoria || d?.distancia_km || '');
-                const cidTreino = clean(d?.cidade_treino || d?.cidade || meta.defaultCidade);
+                const cidTreino = clean(resolvido.cidTreino || d?.cidade_treino || meta.defaultCidade);
                 const turno = clean(d?.turno) || 'Manhã';
 
                 const nAluno = clean(d?.aluno_nome || d?.nome || (typeof currentStudentData !== 'undefined' && currentStudentData?.nome));
@@ -8970,8 +8693,10 @@
 
                 const nat = clean(d?.naturalidade || ex.naturalidade);
                 const ruaBase = clean(d?.endereco || d?.rua);
+                const compEnd = clean(d?.complemento);
                 const bairro = clean(d?.bairro);
-                const ruaFull = ruaBase && bairro && !ruaBase.toLowerCase().includes(bairro.toLowerCase()) ? `${ruaBase} - ${bairro}` : ruaBase;
+                const ruaComComp = ruaBase && compEnd && !ruaBase.toLowerCase().includes(compEnd.toLowerCase()) ? `${ruaBase} (${compEnd})` : ruaBase;
+                const ruaFull = ruaComComp && bairro && !ruaComComp.toLowerCase().includes(bairro.toLowerCase()) ? `${ruaComComp} - ${bairro}` : ruaComComp;
                 const numEnd = clean(d?.numero);
                 const uf = clean(d?.uf) || meta.defaultUf || 'RJ';
                 const cep = clean(d?.cep);
@@ -8990,8 +8715,8 @@
                     const is1 = !isMais3 && (s.includes('ate 1') || s.includes('menos de 1') || s === '1');
                     const is3 = !isMais3 && !is1 && (s.includes('ate 3') || s.includes('1 a 2') || s.includes('2 a 3') || s.includes('1 a 3') || s === '2' || s === '3');
                     return `<span class="opt-item">( <strong>${is1 ? 'X' : '&nbsp;'}</strong> ) Até 1 salário mínimo</span>` +
-                           `<span class="opt-item">( <strong>${is3 ? 'X' : '&nbsp;'}</strong> ) Até 3 salário mínimos</span>` +
-                           `<span class="opt-item">( <strong>${isMais3 ? 'X' : '&nbsp;'}</strong> ) Mais 3 salário mínimos</span>`;
+                           `<span class="opt-item">( <strong>${is3 ? 'X' : '&nbsp;'}</strong> ) Até 3 salários mínimos</span>` +
+                           `<span class="opt-item">( <strong>${isMais3 ? 'X' : '&nbsp;'}</strong> ) Mais de 3 salários mínimos</span>`;
                 };
                 const fmtCamisa = (val) => {
                     const raw = clean(val);
@@ -9165,7 +8890,7 @@
                     .q-list { list-style: disc; padding-left: 16px; margin-top: 4px; }
                     .q-li { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px; margin-bottom: 4.5px; font-size: 8.2pt; }
                     .q-li::before { content: "•"; font-weight: 700; margin-left: -13px; margin-right: 7px; }
-                    .qr-footer { display: flex; align-items: center; gap: 12px; margin-top: 10px; padding-top: 7px; border-top: 1px dashed #9ca3af; }
+                    .qr-footer { display: flex; align-items: center; gap: 12px; margin-top: 10px; padding-top: 7px; border-top: 1px solid #cbd5e1; }
                     .qr-footer svg { width: 72px; height: 72px; border: 1px solid #000; flex-shrink: 0; }
                     .page-break { page-break-before: always; padding-top: 2px; }
                     .decl-h { font-size: 7.3pt; font-weight: 700; margin: 5px 0 1.5px 0; }
