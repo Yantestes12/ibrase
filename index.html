@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>IBRASE | Portal Oficial de Matrícula e Inscrição</title>
-    <link rel="icon" type="image/x-icon" href="favicon_ibrase.ico">
-    <link rel="icon" type="image/png" sizes="32x32" href="favicon_ibrase_32.png">
-    <link rel="apple-touch-icon" sizes="192x192" href="favicon_ibrase_192.png">
+    <link rel="icon" type="image/x-icon" href="/favicon_ibrase.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon_ibrase_32.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="/favicon_ibrase_192.png">
     <!-- Cache-Busting Anti-Cache Meta Tags -->
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
@@ -17,9 +17,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     
-    <!-- Ícones Lucide -->
+    <!-- Ícones Lucide & jsPDF para Lista Oficial -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 
     <style>
         /* ==========================================================================
@@ -596,8 +597,11 @@
             align-items: center;
             justify-content: center;
             padding: 16px;
-            z-index: 100;
+            z-index: 9999;
             animation: fadeIn 0.2s ease;
+        }
+        .modal-overlay.active {
+            display: flex;
         }
 
         .modal-card {
@@ -609,6 +613,7 @@
             max-width: 500px;
             padding: 26px 22px;
             position: relative;
+            z-index: 10000;
             animation: slideUp 0.25s ease;
         }
 
@@ -1793,6 +1798,318 @@
             line-height: 1.3;
         }
 
+        /* ── MODO LINK INDIVIDUAL POR NÚCLEO (IBRASE) ── */
+        .nucleo-hero-badges {
+            display: none;
+            flex-wrap: wrap;
+            justify-content: flex-start;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        @media (min-width: 600px) {
+            .nucleo-hero-badges {
+                justify-content: space-between;
+            }
+        }
+        .nucleo-proj-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 0;
+            border-radius: 0;
+            background: transparent;
+            border: none;
+            color: var(--c-laranja-texto);
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+        .nucleo-vagas-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 9999px;
+            font-size: 11.5px;
+            font-weight: 700;
+            border: 1px solid rgba(15, 118, 110, 0.2);
+            background: rgba(15, 118, 110, 0.07);
+            color: #0f766e;
+        }
+        .nucleo-vagas-pill::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            border-radius: 9999px;
+            background: currentColor;
+            flex-shrink: 0;
+        }
+        .nucleo-vagas-pill.is-reserva {
+            border-color: rgba(180, 83, 9, 0.25);
+            background: rgba(245, 158, 11, 0.1);
+            color: #92400e;
+        }
+        .nucleo-vagas-pill.is-esgotado {
+            border-color: rgba(185, 28, 28, 0.24);
+            background: rgba(239, 68, 68, 0.08);
+            color: #b91c1c;
+        }
+        .nucleo-hero-location {
+            display: block;
+            font-size: 13.5px;
+            font-weight: 500;
+            color: #374151;
+            line-height: 1.45;
+            margin-bottom: 6px;
+        }
+        .nucleo-hero-instruction {
+            display: block;
+            font-size: 13.5px;
+            color: var(--text-muted);
+            line-height: 1.45;
+        }
+        .nucleo-footer-bar {
+            display: none;
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid var(--border-pencil);
+            flex-direction: column;
+            gap: 14px;
+        }
+        .nucleo-instrutor-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0;
+            border-radius: 0;
+            background: transparent;
+            border: none;
+        }
+        .nucleo-instrutor-icon {
+            width: auto;
+            height: auto;
+            border-radius: 0;
+            background: transparent;
+            color: var(--text-muted);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .nucleo-instrutor-meta {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+        .nucleo-instrutor-label {
+            font-size: 12px;
+            font-weight: 500;
+            text-transform: none;
+            letter-spacing: 0;
+            color: var(--text-muted);
+        }
+        .nucleo-instrutor-name {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--text-body);
+            word-break: break-word;
+        }
+        @media (min-width: 600px) {
+            .nucleo-instrutor-meta {
+                flex-direction: row;
+                align-items: baseline;
+                flex-wrap: wrap;
+                gap: 6px;
+            }
+            .nucleo-instrutor-label {
+                font-size: 12.5px;
+            }
+        }
+        .nucleo-actions-row {
+            display: grid;
+            grid-template-columns: 1.35fr 1fr;
+            gap: 8px;
+        }
+        @media (max-width: 480px) {
+            .nucleo-actions-row {
+                grid-template-columns: 1fr;
+            }
+        }
+        .btn-nucleo-soft {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            height: 42px;
+            padding: 0 14px;
+            border-radius: 9px;
+            border: 1px solid var(--border-pencil-dark);
+            background: #ffffff;
+            color: var(--text-body);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .btn-nucleo-soft.is-subtle {
+            background: #faf8f5;
+            border-color: var(--border-pencil);
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+        .btn-nucleo-soft:hover:not(:disabled) {
+            border-color: var(--c-laranja);
+            color: var(--c-laranja-texto);
+            background: var(--c-ambar-pastel);
+        }
+        .btn-nucleo-soft:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+        .nucleo-locked-summary {
+            display: none;
+            padding: 14px 16px;
+            border-radius: 10px;
+            border: 1px solid var(--border-pencil);
+            border-left: 3.5px solid var(--c-laranja);
+            background: #fcfaf7;
+            margin-bottom: 16px;
+        }
+        .nucleo-modal-footer {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-top: 14px;
+        }
+        .nucleo-modal-footer .btn-primary-clean {
+            flex: 1.3;
+            height: 42px;
+            padding: 0 16px;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+        .nucleo-modal-footer .btn-nucleo-soft {
+            flex: 1;
+            padding: 0 14px;
+            white-space: nowrap;
+        }
+        .nucleo-modal-footer .btn-secondary-clean {
+            flex: 0 0 auto;
+            height: 42px;
+            padding: 0 16px;
+        }
+        .nucleo-alunos-list-box {
+            max-height: 310px;
+            overflow-y: auto;
+            border: 1px solid var(--border-pencil);
+            border-radius: 10px;
+            background: #fcfaf7;
+            margin-top: 10px;
+        }
+        .nucleo-aluno-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 8px 12px;
+            border-bottom: 1px solid var(--border-pencil);
+            font-size: 13.5px;
+            color: var(--text-body);
+        }
+        .nucleo-aluno-row:last-child {
+            border-bottom: none;
+        }
+        .nucleo-aluno-main {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            flex: 1;
+        }
+        .nucleo-aluno-num {
+            min-width: 28px;
+            font-size: 11.5px;
+            font-weight: 800;
+            color: var(--c-laranja-texto);
+            font-variant-numeric: tabular-nums;
+            flex-shrink: 0;
+        }
+        .nucleo-aluno-badge-regular,
+        .nucleo-aluno-badge-reserva {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .nucleo-aluno-badge-regular {
+            background: rgba(15, 118, 110, 0.1);
+            color: #0f766e;
+            border: 1px solid rgba(15, 118, 110, 0.25);
+        }
+        .nucleo-aluno-badge-reserva {
+            background: rgba(217, 119, 6, 0.12);
+            color: #92400e;
+            border: 1px solid rgba(217, 119, 6, 0.35);
+        }
+        .nucleo-lista-filtros {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 12px;
+        }
+        .nucleo-filtro-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 11px;
+            border-radius: 999px;
+            border: 1px solid var(--border-pencil-dark);
+            background: #fff;
+            color: var(--text-body);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .nucleo-filtro-pill:hover {
+            border-color: var(--c-laranja-texto);
+            color: var(--c-laranja-texto);
+        }
+        .nucleo-filtro-pill.active {
+            background: var(--c-laranja-texto);
+            border-color: var(--c-laranja-texto);
+            color: #fff;
+        }
+        .nucleo-filtro-pill.is-reserva.active {
+            background: #b45309;
+            border-color: #b45309;
+            color: #fff;
+        }
+        .nucleo-lista-section-hdr {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            padding: 6px 12px;
+            background: #f3ede4;
+            border-bottom: 1px solid var(--border-pencil);
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #6b5d4d;
+        }
+        .nucleo-lista-section-hdr.is-reserva {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
     </style>
 </head>
 <body>
@@ -1800,11 +2117,11 @@
     <!-- ── TOPO INSTITUCIONAL COM LOGOS ── -->
     <header class="topbar-minimal">
         <div class="topbar-left">
-            <img src="logo_integra.png" alt="Integra" class="topbar-simbolo-integra" onerror="if(this.dataset.fb)return;this.dataset.fb=1;this.src='../logo_integra.png'">
+            <img src="/logo_integra.png" alt="Integra" class="topbar-simbolo-integra" onerror="if(this.dataset.fb)return;this.dataset.fb=1;this.src='logo_integra.png'">
             <span class="topbar-brand-title">Plataforma Integra</span>
         </div>
         <div class="topbar-right">
-            <img src="logo_ibrase.png" alt="Instituto IBRASE" class="topbar-logo-ibrase">
+            <img src="/logo_ibrase.png" alt="Instituto IBRASE" class="topbar-logo-ibrase" onerror="if(this.dataset.fb)return;this.dataset.fb=1;this.src='logo_ibrase.png'">
         </div>
     </header>
 
@@ -1814,8 +2131,12 @@
         <!-- 1. TELA INICIAL: CONSULTA DIRETA DE CPF -->
         <section class="minimal-card" id="cardConsultaCPF">
             <div class="card-header-clean">
-                <h1 class="title-hero">Matrícula IBRASE</h1>
-                <p class="desc-clean">
+                <div class="nucleo-hero-badges" id="nucleoHeroBadges">
+                    <span class="nucleo-proj-pill" id="nucleoProjModBadge">IBRASE</span>
+                    <span class="nucleo-vagas-pill" id="nucleoVagasBadge">Vagas abertas</span>
+                </div>
+                <h1 class="title-hero" id="consultaHeroTitle">Matrícula IBRASE</h1>
+                <p class="desc-clean" id="consultaHeroDesc">
                     Digite seu CPF para consultar suas inscrições ativas ou matricular-se em novos projetos.
                 </p>
             </div>
@@ -1889,6 +2210,29 @@
                 <div id="cpfFeedbackBox" class="feedback-banner">
                     <i id="feedbackIcon" data-lucide="loader-2" style="width: 18px; height: 18px;"></i>
                     <span id="feedbackText"></span>
+                </div>
+
+                <!-- ── RODAPÉ DO NÚCLEO (LIBERADO APENAS EM LINK INDIVIDUAL POR NÚCLEO - IBRASE) ── -->
+                <div id="nucleoPublicFooterBar" class="nucleo-footer-bar">
+                    <div class="nucleo-instrutor-row">
+                        <div class="nucleo-instrutor-icon">
+                            <i data-lucide="user-check" style="width: 15px; height: 15px;"></i>
+                        </div>
+                        <div class="nucleo-instrutor-meta">
+                            <span class="nucleo-instrutor-label">Instrutor responsável:</span>
+                            <span class="nucleo-instrutor-name" id="nucleoInstrutorNome">Carregando...</span>
+                        </div>
+                    </div>
+                    <div class="nucleo-actions-row">
+                        <button type="button" class="btn-nucleo-soft" id="btnVerListaAlunosNucleo">
+                            <i data-lucide="users" style="width: 15px; height: 15px;"></i>
+                            <span>Ver alunos inscritos (<span id="nucleoListaCount">0</span>)</span>
+                        </button>
+                        <button type="button" class="btn-nucleo-soft is-subtle" id="btnBaixarListaNucleoDirect">
+                            <i data-lucide="file-down" style="width: 15px; height: 15px;"></i>
+                            <span>Baixar PDF</span>
+                        </button>
+                    </div>
                 </div>
             </div>
         </section>
@@ -2029,7 +2373,7 @@
                         </div>
                     </div>
 
-                    <div class="fields-grid-3">
+                    <div class="fields-grid-2">
                         <div class="form-group">
                             <label class="field-label" for="mat_sexo">Sexo: <span class="req">*</span></label>
                             <select id="mat_sexo" name="sexo" class="field-select" required>
@@ -2050,16 +2394,36 @@
                                 <option value="Indígena">Indígena</option>
                             </select>
                         </div>
-                        <div class="form-group">
+                    </div>
+
+                    <input type="hidden" id="mat_naturalidade" name="naturalidade" value="">
+                    <div class="fields-grid-2">
+                        <div class="form-group" style="margin-bottom: 10px;">
+                            <label class="field-label" for="mat_naturalidade_uf">Estado de Nascimento (UF): <span class="req">*</span></label>
+                            <select id="mat_naturalidade_uf" name="naturalidade_uf" class="field-select" required>
+                                <option value="">Carregando estados (IBGE)…</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 10px;">
+                            <label class="field-label" for="mat_naturalidade_cidade">Cidade de Nascimento (Naturalidade): <span class="req">*</span></label>
+                            <select id="mat_naturalidade_cidade" name="naturalidade_cidade" class="field-select" required disabled>
+                                <option value="">Selecione o estado primeiro…</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="feedback_ibge_nat" style="font-size: 11.5px; color: var(--text-muted); margin: -4px 0 12px 0; min-height: 15px;"></div>
+
+                    <div class="fields-grid-2">
+                        <div class="form-group" style="margin-bottom: 10px;">
                             <label class="field-label" for="mat_whatsapp">Telefone / WhatsApp: <span class="req">*</span></label>
                             <input type="tel" id="mat_whatsapp" name="whatsapp" class="field-input" required placeholder="(22) 99999-9999" maxlength="20">
                         </div>
+                        <div class="form-group" style="margin-bottom: 10px;">
+                            <label class="field-label" for="mat_whatsapp_confirm">Confirmação do Telefone / WhatsApp: <span class="req">*</span></label>
+                            <input type="tel" id="mat_whatsapp_confirm" name="whatsapp_confirm" class="field-input" required placeholder="Repita seu telefone" maxlength="20">
+                        </div>
                     </div>
-
-                    <div class="form-group">
-                        <label class="field-label" for="mat_naturalidade">Naturalidade (Cidade / UF de Nascimento): <span class="req">*</span></label>
-                        <input type="text" id="mat_naturalidade" name="naturalidade" class="field-input" required placeholder="Ex: Campos dos Goytacazes - RJ">
-                    </div>
+                    <div id="feedback_whatsapp_confirm" style="font-size: 11.5px; font-weight: 700; margin: -4px 0 12px 0; display: none;"></div>
 
                     <div class="fields-grid-2">
                         <div class="form-group">
@@ -2151,7 +2515,7 @@
                             </div>
                         </div>
                         <div class="fields-grid-2">
-                            <div class="form-group" style="margin-bottom: 0;">
+                            <div class="form-group">
                                 <label class="field-label" for="mat_resp_whatsapp">Telefone / WhatsApp do Responsável: <span class="req">*</span></label>
                                 <input type="tel" id="mat_resp_whatsapp" name="resp_whatsapp" class="field-input" placeholder="(00) 00000-0000" maxlength="20">
                                 <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--text-muted); cursor: pointer; user-select: none; margin-top: 4px;">
@@ -2159,16 +2523,20 @@
                                     <span>Usar o mesmo telefone informado acima</span>
                                 </label>
                             </div>
-                            <div class="form-group" style="margin-bottom: 0;">
-                                <label class="field-label" for="mat_resp_parentesco">Grau de Parentesco: <span class="req">*</span></label>
-                                <select id="mat_resp_parentesco" name="resp_parentesco" class="field-select">
-                                    <option value="Mãe">Mãe</option>
-                                    <option value="Pai">Pai</option>
-                                    <option value="Avó/Avô">Avó / Avô</option>
-                                    <option value="Tio/Tia">Tio / Tia</option>
-                                    <option value="Tutor Legal">Tutor(a) Legal</option>
-                                </select>
+                            <div class="form-group">
+                                <label class="field-label" for="mat_resp_whatsapp_confirm">Confirmação do Telefone do Resp.: <span class="req">*</span></label>
+                                <input type="tel" id="mat_resp_whatsapp_confirm" name="resp_whatsapp_confirm" class="field-input" placeholder="Repita o telefone do resp." maxlength="20">
                             </div>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label class="field-label" for="mat_resp_parentesco">Grau de Parentesco: <span class="req">*</span></label>
+                            <select id="mat_resp_parentesco" name="resp_parentesco" class="field-select">
+                                <option value="Mãe">Mãe</option>
+                                <option value="Pai">Pai</option>
+                                <option value="Avó/Avô">Avó / Avô</option>
+                                <option value="Tio/Tia">Tio / Tia</option>
+                                <option value="Tutor Legal">Tutor(a) Legal</option>
+                            </select>
                         </div>
                     </div>
                     
@@ -2190,7 +2558,8 @@
                     <div class="fields-grid-3" style="margin-top: 10px;">
                         <div class="form-group">
                             <label class="field-label" for="mat_cep">CEP: <span class="req">*</span></label>
-                            <input type="tel" id="mat_cep" name="cep" class="field-input" placeholder="00000-000" required>
+                            <input type="tel" id="mat_cep" name="cep" class="field-input" placeholder="00000-000" maxlength="9" autocomplete="postal-code" required>
+                            <div id="feedback_cep_lookup" style="font-size: 11.5px; font-weight: 600; margin-top: 4px; min-height: 15px; color: var(--text-muted);"></div>
                         </div>
                         <div class="form-group" style="grid-column: span 2;">
                             <label class="field-label" for="mat_endereco">Rua / Logradouro: <span class="req">*</span></label>
@@ -2436,10 +2805,21 @@
                 <!-- ETAPA 3: Cidade, Modalidade, Núcleo e Uniforme -->
                 <div class="form-pane" data-step="3">
                     <h3 class="pane-title">3. Escolha da Modalidade e Local de Treino</h3>
-                    <p class="pane-subtitle">Selecione sua modalidade esportiva, o núcleo de treino e os tamanhos do uniforme oficial.</p>
+                    <p class="pane-subtitle" id="etapa3SubtitleText">Selecione sua modalidade esportiva, o núcleo de treino e os tamanhos do uniforme oficial.</p>
+
+                    <!-- Resumo Travado em Modo Link Individual de Núcleo -->
+                    <div id="blocoNucleoTravado" class="nucleo-locked-summary">
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+                            <span style="font-size:11px;font-weight:800;color:var(--c-laranja-texto);text-transform:uppercase;letter-spacing:0.06em;">Local de treino definido</span>
+                            <span id="travadoModalidadePill" style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(212,104,0,0.08);border:none;color:var(--c-laranja-texto);">Modalidade</span>
+                        </div>
+                        <div id="travadoNucleoNome" style="font-size:16px;font-weight:800;color:var(--text-body);"></div>
+                        <div id="travadoNucleoCidade" style="font-size:12.5px;color:var(--text-muted);margin-top:2px;"></div>
+                        <div id="travadoNucleoInstrutor" style="font-size:12.5px;font-weight:600;color:#374151;margin-top:6px;"></div>
+                    </div>
 
                     <!-- 1. Pergunta a Cidade Primeiro -->
-                    <div class="form-group">
+                    <div class="form-group" id="grupoSelectCidadeEtapa3">
                         <label class="field-label" for="select_cidade_filtro">
                             1. Primeiro, selecione a Cidade do treino: <span class="req">*</span>
                         </label>
@@ -2658,6 +3038,54 @@
 
     </main>
 
+    <!-- ── MODAL: Lista Pública de Alunos do Núcleo (Somente Nomes - LGPD) ── -->
+    <div class="modal-overlay" id="modalListaAlunosNucleo">
+        <div class="modal-card" style="max-width: 520px;">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
+                <div>
+                    <span style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--c-laranja-texto);">Lista Oficial do Núcleo</span>
+                    <h3 class="modal-title" id="modalListaNucleoTitulo" style="margin-top:2px;margin-bottom:4px;text-align:left;">Alunos Inscritos</h3>
+                    <p class="modal-desc" id="modalListaNucleoSub" style="margin-bottom:0;text-align:left;"></p>
+                </div>
+                <button type="button" id="btnFecharModalListaX" class="btn-nucleo-soft" style="height:34px;padding:0 10px;border-radius:8px;" aria-label="Fechar">✕</button>
+            </div>
+
+            <div class="nucleo-lista-filtros" id="nucleoListaFiltros"></div>
+
+            <div style="margin-top:10px;">
+                <input
+                    type="text"
+                    id="buscaAlunoListaNucleo"
+                    class="field-input"
+                    placeholder="Filtrar aluno pelo nome..."
+                    autocomplete="off"
+                >
+            </div>
+
+            <div class="nucleo-alunos-list-box" id="listaAlunosNucleoContainer">
+                <div style="padding:18px;text-align:center;font-size:13px;color:var(--text-muted);">Carregando lista...</div>
+            </div>
+
+            <div id="modalListaLgpdNote" style="font-size:11px;color:var(--text-muted);margin-top:8px;">
+                Em conformidade com a LGPD, exibimos apenas os nomes dos inscritos.
+            </div>
+
+            <div class="nucleo-modal-footer">
+                <button type="button" class="btn-primary-clean" id="btnModalBaixarPDFLista">
+                    <i data-lucide="file-down" style="width:15px;height:15px;"></i>
+                    <span>Baixar PDF</span>
+                </button>
+                <button type="button" class="btn-nucleo-soft" id="btnModalBaixarTXTLista">
+                    <i data-lucide="file-text" style="width:15px;height:15px;"></i>
+                    <span>Exportar .TXT</span>
+                </button>
+                <button type="button" class="btn-secondary-clean" id="btnFecharModalLista">
+                    Fechar
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- ── MODAL: Solicitar edição (APÓS 6 HORAS) ── -->
     <div class="modal-overlay" id="modalSolicitarEdicao">
         <div class="modal-card">
@@ -2732,7 +3160,7 @@
             atualizarMatricula: 'https://w.ibrase.com.br/webhook/matriculaatualizar',
             enviarSolicitacaoEdicao: 'https://w.ibrase.com.br/webhook/solicitacoes-edicao-post',
             buscarSolicitacoesEdicao: 'https://w.ibrase.com.br/webhook/solicitacoes-edicao-get',
-            consultarCEP: 'https://viacep.com.br/ws/'
+            consultarCEP: 'https://w.ibrase.com.br/webhook/consultarcep'
         };
 
         // === INTEGRA_CONSTANT_MEMORY_BRIDGE_V6_START ===
@@ -2744,10 +3172,15 @@
             window._vagasSincronizadasReal = false;
 
             function getRamOrigin() {
-                return (typeof window.__INTEGRA_RAM_ORIGIN === 'string' && window.__INTEGRA_RAM_ORIGIN)
-                    ? window.__INTEGRA_RAM_ORIGIN.replace(/\/+$/, '')
-                    : 'https://sistema.plataformaintegra.com.br';
+                if (typeof window.__INTEGRA_RAM_ORIGIN === 'string' && window.__INTEGRA_RAM_ORIGIN) {
+                    return window.__INTEGRA_RAM_ORIGIN.replace(/\/+$/, '');
+                }
+                if (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost') {
+                    return 'http://127.0.0.1:4189';
+                }
+                return 'https://sistema.plataformaintegra.com.br';
             }
+            window.getIbraseRamOrigin = getRamOrigin;
 
             function fetchRamCatalogOnce() {
                 if (ramBundlePromise) return ramBundlePromise;
@@ -5372,6 +5805,7 @@
             if (window.lucide) lucide.createIcons();
             setupCPFInput();
             setupPhoneMask();
+            setupNaturalidadeIBGE();
             setupFormNavigation();
             setupCEPAutoLookup();
             setupSemNumero();
@@ -5409,7 +5843,521 @@
                 alvo.click();
             });
             garantirCachesCarregados();
+            initIndividualNucleoLinkMode();
         });
+
+        // ═══════════════════════════════════════════════════════════════════════════
+        // MODO LINK INDIVIDUAL POR NÚCLEO (IBRASE ONLY) + LISTA SÓ DE NOMES
+        // ═══════════════════════════════════════════════════════════════════════════
+        window._lockedNucleoParam = null;
+        window._lockedNucleoData = null;
+        window._lockedNucleoAlunos = [];
+
+        function formatarNomeInstrutorDisplay(raw) {
+            const s = String(raw || '').trim();
+            if (!s || s === '-' || s === '—' || /^(temp|x|null|undefined)$/i.test(s)) return 'A definir';
+            const preps = new Set(['da', 'de', 'do', 'das', 'dos', 'e']);
+            return s
+                .toLowerCase()
+                .split(/\s+/)
+                .map((w, idx) => (idx > 0 && preps.has(w) ? w : w.charAt(0).toUpperCase() + w.slice(1)))
+                .join(' ');
+        }
+
+        function detectarParametroNucleoDaUrl() {
+            try {
+                const sp = new URLSearchParams(window.location.search);
+                const q = (sp.get('nucleo') || sp.get('nucleo_id') || '').trim();
+                if (q) return q;
+                let path = String(window.location.pathname || '/').trim();
+                if (/^\/acesso\//i.test(path)) {
+                    path = path.replace(/^\/acesso\//i, '/');
+                }
+                path = path.replace(/^\/+|\/+$/g, '');
+                if (!path) return null;
+                const lower = path.toLowerCase();
+                if (
+                    lower === 'index.html' ||
+                    lower === 'autenticador.html' ||
+                    lower === 'login.html' ||
+                    lower === 'acesso' ||
+                    /\.[a-z0-9]{2,5}$/i.test(lower)
+                ) {
+                    return null;
+                }
+                return path
+                    .split('/')
+                    .filter(Boolean)
+                    .map(seg => {
+                        try { return decodeURIComponent(seg); } catch { return seg; }
+                    })
+                    .join('/');
+            } catch {
+                return null;
+            }
+        }
+
+        function slugifyNucleoLocal(name) {
+            return String(name || '')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/^-+|-+$/g, '');
+        }
+
+        function isAlunoReserva(al) {
+            const tv = String(al?.tipo_vaga || '').trim().toLowerCase();
+            return tv.includes('reserv') || Boolean(al?.is_reserva);
+        }
+
+        function gerarTextoListaAlunosNucleo(nd, alunos) {
+            const instNome = formatarNomeInstrutorDisplay(nd?.instrutor);
+            const lista = Array.isArray(alunos) ? alunos : [];
+            const regulares = lista.filter(a => !isAlunoReserva(a));
+            const reservas = lista.filter(a => isAlunoReserva(a));
+            const lines = [
+                'IBRASE - INSTITUTO BRASILEIRO DE ACAO SOCIAL E ESPORTIVA',
+                `NUCLEO: ${nd?.nome || 'Núcleo'} (${nd?.cidade || 'RJ'})`,
+                `PROJETO: ${nd?.projeto_nome || 'IBRASE'} | MODALIDADE: ${nd?.modalidade_nome || 'Esportiva'}`,
+                `INSTRUTOR(A): ${instNome}`,
+                `TOTAL DE INSCRITOS: ${lista.length} (Vagas Regulares: ${regulares.length} | Cadastro de Reserva: ${reservas.length})`,
+                `EMITIDO EM: ${new Date().toLocaleDateString('pt-BR')}`,
+                '------------------------------------------------------------',
+            ];
+            if (regulares.length > 0) {
+                lines.push(`--- VAGAS REGULARES (${regulares.length}) ---`);
+                regulares.forEach((a, idx) => lines.push(`${String(idx + 1).padStart(3, '0')}. ${a.nome} [REGULAR]`));
+            }
+            if (reservas.length > 0) {
+                if (regulares.length > 0) lines.push('');
+                lines.push(`--- CADASTRO DE RESERVA (${reservas.length}) ---`);
+                reservas.forEach((a, idx) => lines.push(`${String(idx + 1).padStart(3, '0')}. ${a.nome} [CADASTRO DE RESERVA]`));
+            }
+            return lines.join('\n');
+        }
+
+        function baixarListaAlunosTXT(nd, alunos) {
+            const txt = gerarTextoListaAlunosNucleo(nd, alunos);
+            const blob = new Blob(['\uFEFF' + txt], { type: 'text/plain;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `lista-alunos-${slugifyNucleoLocal(nd?.nome || 'nucleo')}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+        }
+
+        function formatarEnderecoNucleo(nd) {
+            if (!nd) return '';
+            const norm = (str) => String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+            const rawEnd = String(nd.endereco || '').replace(/\s*[—–]\s*/g, ', ').replace(/\s*,\s*,+/g, ', ').trim();
+            const cidade = String(nd.cidade || '').replace(/\s*[—–]\s*/g, ' ').trim();
+            if (!rawEnd && !cidade) return '';
+            if (!rawEnd) return cidade;
+            if (!cidade) return rawEnd;
+            if (norm(rawEnd).includes(norm(cidade))) return rawEnd;
+            return `${rawEnd}, ${cidade}`;
+        }
+
+        function formatarNomeEditorial(nome) {
+            const raw = String(nome || '').trim().replace(/\s+/g, ' ');
+            if (!raw) return '';
+            const minor = new Set(['de', 'da', 'do', 'dos', 'das', 'e']);
+            return raw
+                .toLowerCase()
+                .split(' ')
+                .map((word, idx) => {
+                    if (!word) return '';
+                    if (idx > 0 && minor.has(word)) return word;
+                    return word.charAt(0).toUpperCase() + word.slice(1);
+                })
+                .join(' ');
+        }
+
+        function baixarListaAlunosPDF(nd, alunos) {
+            const lista = Array.isArray(alunos) ? alunos : [];
+            const regulares = lista.filter(a => !isAlunoReserva(a));
+            const reservas = lista.filter(a => isAlunoReserva(a));
+            const instNome = formatarNomeInstrutorDisplay(nd?.instrutor);
+            const fileName = `lista-alunos-${slugifyNucleoLocal(nd?.nome || 'nucleo')}.pdf`;
+
+            if (window.jspdf && window.jspdf.jsPDF) {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+                const pageW = doc.internal.pageSize.getWidth();
+                const pageH = doc.internal.pageSize.getHeight();
+                let y = 18;
+
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(13);
+                doc.setTextColor(143, 66, 0);
+                doc.text('IBRASE - LISTA OFICIAL DE ALUNOS DO NUCLEO', 14, y);
+                y += 7;
+
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(11);
+                doc.setTextColor(24, 24, 24);
+                doc.text(`Nucleo: ${nd?.nome || 'Núcleo'}${nd?.cidade ? ' (' + nd.cidade + ')' : ''}`, 14, y);
+                y += 5.5;
+
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(9.5);
+                doc.setTextColor(75, 85, 99);
+                doc.text(`Projeto: ${nd?.projeto_nome || 'IBRASE'}   |   Modalidade: ${nd?.modalidade_nome || 'Esportiva'}`, 14, y);
+                y += 5;
+                doc.text(`Instrutor(a): ${instNome}   |   Total: ${lista.length} (Regulares: ${regulares.length} | Reserva: ${reservas.length})   |   Emissao: ${new Date().toLocaleDateString('pt-BR')}`, 14, y);
+                y += 4;
+
+                doc.setDrawColor(213, 203, 190);
+                doc.line(14, y, pageW - 14, y);
+                y += 7;
+
+                const printSection = (title, items, isRes) => {
+                    if (items.length === 0) return;
+                    if (y > pageH - 22) {
+                        doc.addPage();
+                        y = 18;
+                    }
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(10);
+                    if (isRes) doc.setTextColor(146, 64, 14);
+                    else doc.setTextColor(15, 118, 110);
+                    doc.text(`${title} (${items.length})`, 14, y);
+                    y += 5.5;
+
+                    doc.setFontSize(9.5);
+                    items.forEach((al, idx) => {
+                        if (y > pageH - 16) {
+                            doc.addPage();
+                            y = 18;
+                        }
+                        const numTxt = String(idx + 1).padStart(3, '0') + '.';
+                        doc.setFont('helvetica', 'bold');
+                        doc.setTextColor(24, 24, 24);
+                        doc.text(numTxt, 14, y);
+                        doc.setFont('helvetica', 'normal');
+                        doc.text(String(al.nome || ''), 25, y);
+                        doc.setFont('helvetica', 'bold');
+                        doc.setFontSize(8.5);
+                        if (isRes) doc.setTextColor(146, 64, 14);
+                        else doc.setTextColor(15, 118, 110);
+                        doc.text(isRes ? 'Cadastro de Reserva' : 'Regular', pageW - 14, y, { align: 'right' });
+                        doc.setFontSize(9.5);
+                        y += 6;
+                    });
+                    y += 3;
+                };
+
+                if (lista.length === 0) {
+                    doc.setFontSize(10);
+                    doc.text('Nenhum aluno matriculado neste nucleo ate o momento.', 14, y);
+                } else {
+                    printSection('VAGAS REGULARES', regulares, false);
+                    printSection('CADASTRO DE RESERVA', reservas, true);
+                }
+
+                doc.save(fileName);
+                return;
+            }
+
+            // Fallback seguro caso jsPDF ainda não tenha carregado
+            const win = window.open('', '_blank');
+            if (!win) {
+                baixarListaAlunosTXT(nd, lista);
+                return;
+            }
+            const makeRows = (items, label, color) => items.map((al, idx) =>
+                `<tr><td style="padding:5px 8px;border-bottom:1px solid #e5e7eb;width:48px;font-weight:700;">${idx + 1}</td><td style="padding:5px 8px;border-bottom:1px solid #e5e7eb;">${escapeHTML(al.nome)}</td><td style="padding:5px 8px;border-bottom:1px solid #e5e7eb;text-align:right;font-weight:700;color:${color};">${label}</td></tr>`
+            ).join('');
+            const rowsHtml = makeRows(regulares, 'Regular', '#0f766e') + makeRows(reservas, 'Cadastro de Reserva', '#b45309');
+            win.document.open();
+            win.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Lista - ${escapeHTML(nd?.nome || 'Núcleo')}</title></head><body style="font-family:Arial,sans-serif;padding:24px;color:#111827;"><h2 style="margin:0 0 4px 0;color:#8f4200;">IBRASE | Lista de Alunos (${escapeHTML(nd?.nome || '')})</h2><p style="margin:0 0 14px 0;font-size:13px;color:#4b5563;">Projeto: <strong>${escapeHTML(nd?.projeto_nome || 'IBRASE')}</strong> • Instrutor(a): <strong>${escapeHTML(instNome)}</strong> • Total: <strong>${lista.length}</strong> (Regulares: ${regulares.length} | Reserva: ${reservas.length})</p><table style="width:100%;border-collapse:collapse;font-size:13px;">${rowsHtml || '<tr><td>Nenhum aluno inscrito.</td></tr>'}</table><script>setTimeout(()=>window.print(),300);<\/script></body></html>`);
+            win.document.close();
+        }
+
+        function renderizarListaModalAlunosNucleo(filtroTexto = '') {
+            const box = document.getElementById('listaAlunosNucleoContainer');
+            const filtrosEl = document.getElementById('nucleoListaFiltros');
+            if (!box) return;
+            const lista = Array.isArray(window._lockedNucleoAlunos) ? window._lockedNucleoAlunos : [];
+            const filtroTipo = window._lockedNucleoFiltroTipo || 'todos';
+            const totalReg = lista.filter(a => !isAlunoReserva(a)).length;
+            const totalRes = lista.filter(a => isAlunoReserva(a)).length;
+
+            if (filtrosEl) {
+                if (totalRes > 0) {
+                    filtrosEl.style.display = 'flex';
+                    filtrosEl.innerHTML = [
+                        { key: 'todos', label: `Todos (${lista.length})`, cls: '' },
+                        { key: 'regular', label: `Regular (${totalReg})`, cls: '' },
+                        { key: 'reserva', label: `Cadastro de Reserva (${totalRes})`, cls: 'is-reserva' },
+                    ].map(p => `<button type="button" class="nucleo-filtro-pill ${p.cls} ${filtroTipo === p.key ? 'active' : ''}" data-filtro-vaga="${p.key}">${p.label}</button>`).join('');
+
+                    filtrosEl.querySelectorAll('[data-filtro-vaga]').forEach(btn => {
+                        btn.onclick = () => {
+                            window._lockedNucleoFiltroTipo = btn.getAttribute('data-filtro-vaga') || 'todos';
+                            const buscaEl = document.getElementById('buscaAlunoListaNucleo');
+                            renderizarListaModalAlunosNucleo(buscaEl ? buscaEl.value : '');
+                        };
+                    });
+                } else {
+                    filtrosEl.style.display = 'none';
+                    filtrosEl.innerHTML = '';
+                }
+            }
+
+            const term = slugifyNucleoLocal(filtroTexto);
+            const filtrada = lista.filter(a => {
+                const isRes = isAlunoReserva(a);
+                if (filtroTipo === 'regular' && isRes) return false;
+                if (filtroTipo === 'reserva' && !isRes) return false;
+                if (term && !slugifyNucleoLocal(a.nome).includes(term)) return false;
+                return true;
+            });
+
+            if (filtrada.length === 0) {
+                const vazioMsg = lista.length === 0
+                    ? 'Ainda não há alunos inscritos neste núcleo.'
+                    : (filtroTipo === 'reserva' && totalRes === 0
+                        ? 'Nenhum aluno em Cadastro de Reserva neste núcleo.'
+                        : 'Nenhum aluno encontrado com esse filtro.');
+                box.innerHTML = `<div style="padding:20px;text-align:center;font-size:13px;color:var(--text-muted);">${vazioMsg}</div>`;
+                return;
+            }
+
+            const renderRow = (a, idx) => {
+                const isRes = isAlunoReserva(a);
+                const badge = totalRes > 0
+                    ? (isRes
+                        ? '<span class="nucleo-aluno-badge-reserva">Cadastro de Reserva</span>'
+                        : '<span class="nucleo-aluno-badge-regular">Regular</span>')
+                    : '';
+                return `
+                    <div class="nucleo-aluno-row" data-tipo-vaga="${isRes ? 'reserva' : 'regular'}">
+                        <div class="nucleo-aluno-main">
+                            <span class="nucleo-aluno-num">${String(idx + 1).padStart(2, '0')}.</span>
+                            <span style="font-weight:600;">${escapeHTML(formatarNomeEditorial(a.nome))}</span>
+                        </div>
+                        ${badge}
+                    </div>
+                `;
+            };
+
+            const regs = filtrada.filter(a => !isAlunoReserva(a));
+            const ress = filtrada.filter(a => isAlunoReserva(a));
+            if (filtroTipo === 'todos' && regs.length > 0 && ress.length > 0) {
+                box.innerHTML =
+                    `<div class="nucleo-lista-section-hdr">Vagas Regulares (${regs.length})</div>` +
+                    regs.map((a, idx) => renderRow(a, idx)).join('') +
+                    `<div class="nucleo-lista-section-hdr is-reserva">Cadastro de Reserva (${ress.length})</div>` +
+                    ress.map((a, idx) => renderRow(a, idx)).join('');
+            } else {
+                box.innerHTML = filtrada.map((a, idx) => renderRow(a, idx)).join('');
+            }
+        }
+
+        function abrirModalListaAlunosNucleo() {
+            const modal = document.getElementById('modalListaAlunosNucleo');
+            const nd = window._lockedNucleoData;
+            if (!modal || !nd) return;
+            window._lockedNucleoFiltroTipo = 'todos';
+            const instNome = formatarNomeInstrutorDisplay(nd.instrutor);
+            const lista = Array.isArray(window._lockedNucleoAlunos) ? window._lockedNucleoAlunos : [];
+            const totalRes = lista.filter(a => isAlunoReserva(a)).length;
+            const tit = document.getElementById('modalListaNucleoTitulo');
+            const sub = document.getElementById('modalListaNucleoSub');
+            const lgpdNote = document.getElementById('modalListaLgpdNote');
+            const busca = document.getElementById('buscaAlunoListaNucleo');
+            if (tit) tit.textContent = `Núcleo ${nd.nome} (${lista.length} aluno${lista.length === 1 ? '' : 's'})`;
+            if (sub) {
+                const ctx = [nd.projeto_nome || 'IBRASE', nd.modalidade_nome].filter(Boolean).join(' · ');
+                sub.textContent = `${ctx} | Instrutor: ${instNome}`;
+            }
+            if (lgpdNote) {
+                lgpdNote.textContent = totalRes > 0
+                    ? 'Em conformidade com a LGPD, exibimos apenas os nomes dos inscritos e a situação da vaga.'
+                    : 'Em conformidade com a LGPD, exibimos apenas os nomes dos inscritos.';
+            }
+            if (busca) busca.value = '';
+            renderizarListaModalAlunosNucleo('');
+            modal.classList.add('active');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function restaurarEtapa3SemTravaNucleo() {
+            const blocoTravado = document.getElementById('blocoNucleoTravado');
+            const grupoCid = document.getElementById('grupoSelectCidadeEtapa3');
+            const blocoMods = document.getElementById('blocoModalidadesEsportivas');
+            const subTxt = document.getElementById('etapa3SubtitleText');
+            if (blocoTravado) blocoTravado.style.display = 'none';
+            if (grupoCid) grupoCid.style.display = '';
+            if (blocoMods) blocoMods.style.display = '';
+            if (subTxt) subTxt.textContent = 'Selecione sua modalidade esportiva, o núcleo de treino e os tamanhos do uniforme oficial.';
+        }
+
+        function aplicarTravaNucleoIndividualNaEtapa3(nd) {
+            if (!nd) return;
+            const blocoTravado = document.getElementById('blocoNucleoTravado');
+            const grupoCid = document.getElementById('grupoSelectCidadeEtapa3');
+            const blocoMods = document.getElementById('blocoModalidadesEsportivas');
+            const nucBloco = document.getElementById('blocoQuadradinhosNucleos');
+            const subTxt = document.getElementById('etapa3SubtitleText');
+
+            const selCid = document.getElementById('select_cidade_filtro');
+            if (selCid && nd.cidade) {
+                const exists = Array.from(selCid.options).some(o => o.value === nd.cidade);
+                if (!exists) {
+                    const opt = document.createElement('option');
+                    opt.value = nd.cidade;
+                    opt.textContent = nd.cidade;
+                    selCid.appendChild(opt);
+                }
+                selCid.value = nd.cidade;
+            }
+
+            if (document.getElementById('hidden_modalidade_id')) {
+                document.getElementById('hidden_modalidade_id').value = nd.modalidade_id || '';
+            }
+            if (document.getElementById('hidden_modalidade_nome')) {
+                document.getElementById('hidden_modalidade_nome').value = nd.modalidade_nome || 'Modalidade do Núcleo';
+            }
+            if (document.getElementById('hidden_nucleo_id')) {
+                document.getElementById('hidden_nucleo_id').value = nd.id || '';
+            }
+            if (document.getElementById('hidden_nucleo_nome')) {
+                document.getElementById('hidden_nucleo_nome').value = nd.nome || '';
+            }
+            if (document.getElementById('hidden_bairro_escolhido')) {
+                document.getElementById('hidden_bairro_escolhido').value = nd.bairro || nd.nome || '';
+            }
+
+            atualizarPerguntasExtrasDaModalidade(nd.modalidade_id, nd.modalidade_nome);
+
+            if (grupoCid) grupoCid.style.display = 'none';
+            if (blocoMods) blocoMods.style.display = 'none';
+            if (nucBloco) nucBloco.style.display = 'none';
+            if (subTxt) subTxt.textContent = 'Confirme os dados do núcleo selecionado e escolha os tamanhos do uniforme oficial.';
+            if (blocoTravado) {
+                blocoTravado.style.display = 'block';
+                const modPill = document.getElementById('travadoModalidadePill');
+                const nNome = document.getElementById('travadoNucleoNome');
+                const nCid = document.getElementById('travadoNucleoCidade');
+                const nInst = document.getElementById('travadoNucleoInstrutor');
+                if (modPill) modPill.textContent = nd.modalidade_nome || 'Esportiva';
+                if (nNome) nNome.textContent = nd.nome || 'Núcleo IBRASE';
+                if (nCid) nCid.textContent = formatarEnderecoNucleo(nd) || 'Núcleo Oficial IBRASE';
+                if (nInst) nInst.textContent = `Instrutor: ${formatarNomeInstrutorDisplay(nd.instrutor)}`;
+            }
+        }
+
+        function aplicarNucleoIndividualNaTelaInicial(nd, alunos) {
+            window._lockedNucleoData = nd;
+            window._lockedNucleoAlunos = Array.isArray(alunos) ? alunos : [];
+
+            // Garante que núcleo recém-criado pelo Admin já exista em _cacheNucleos mesmo antes da expiração do cache local
+            if (nd && nd.id != null) {
+                if (!Array.isArray(window._cacheNucleos)) window._cacheNucleos = [];
+                const idx = window._cacheNucleos.findIndex(item => item && String(item.id) === String(nd.id));
+                const syncedItem = { ...nd, ativo: nd.ativo !== false };
+                if (idx >= 0) {
+                    window._cacheNucleos[idx] = { ...window._cacheNucleos[idx], ...syncedItem };
+                } else {
+                    window._cacheNucleos.push(syncedItem);
+                }
+                try {
+                    if (Array.isArray(_cacheNucleos)) {
+                        const i2 = _cacheNucleos.findIndex(item => item && String(item.id) === String(nd.id));
+                        if (i2 >= 0) _cacheNucleos[i2] = { ..._cacheNucleos[i2], ...syncedItem };
+                        else _cacheNucleos.push(syncedItem);
+                    }
+                } catch {}
+            }
+
+            const badges = document.getElementById('nucleoHeroBadges');
+            const projBadge = document.getElementById('nucleoProjModBadge');
+            const vagasBadge = document.getElementById('nucleoVagasBadge');
+            const titleEl = document.getElementById('consultaHeroTitle');
+            const descEl = document.getElementById('consultaHeroDesc');
+            const footerBar = document.getElementById('nucleoPublicFooterBar');
+            const instEl = document.getElementById('nucleoInstrutorNome');
+            const countEl = document.getElementById('nucleoListaCount');
+
+            if (badges) badges.style.display = 'flex';
+            if (projBadge) {
+                projBadge.textContent = [nd.projeto_nome || 'IBRASE', nd.modalidade_nome].filter(Boolean).join(' · ');
+            }
+            if (vagasBadge) {
+                vagasBadge.classList.remove('is-reserva', 'is-esgotado');
+                if (nd.esgotado) {
+                    vagasBadge.classList.add('is-esgotado');
+                    vagasBadge.textContent = `Vagas Esgotadas (${nd.inscritos}/${nd.vagasTotais || nd.vagas})`;
+                } else if (nd.emReserva) {
+                    vagasBadge.classList.add('is-reserva');
+                    const restRes = Math.max(0, (nd.vagasTotais || 0) - (nd.inscritos || 0));
+                    vagasBadge.textContent = `Cadastro de Reserva (${restRes} restante${restRes === 1 ? '' : 's'})`;
+                } else {
+                    const restReg = Math.max(0, (nd.vagas || 0) - (nd.inscritos || 0));
+                    vagasBadge.textContent = nd.vagas > 0 ? `${restReg} vaga${restReg === 1 ? '' : 's'} disponíve${restReg === 1 ? 'l' : 'is'}` : 'Matrículas Abertas';
+                }
+            }
+            if (titleEl) titleEl.textContent = `Núcleo ${nd.nome}`;
+            if (descEl) {
+                const endFmt = formatarEnderecoNucleo(nd);
+                descEl.innerHTML = `${endFmt ? `<span class="nucleo-hero-location">${escapeHTML(endFmt)}</span>` : ''}<span class="nucleo-hero-instruction">Digite o CPF do aluno para iniciar a matrícula ou consultar a inscrição.</span>`;
+            }
+            if (instEl) instEl.textContent = formatarNomeInstrutorDisplay(nd.instrutor);
+            if (countEl) countEl.textContent = String(window._lockedNucleoAlunos.length);
+            if (footerBar) footerBar.style.display = 'flex';
+
+            document.title = `Núcleo ${nd.nome} | Matrícula IBRASE`;
+
+            const btnVer = document.getElementById('btnVerListaAlunosNucleo');
+            const btnDir = document.getElementById('btnBaixarListaNucleoDirect');
+            const modal = document.getElementById('modalListaAlunosNucleo');
+            const btnClose = document.getElementById('btnFecharModalLista');
+            const btnCloseX = document.getElementById('btnFecharModalListaX');
+            const busca = document.getElementById('buscaAlunoListaNucleo');
+            const btnPdf = document.getElementById('btnModalBaixarPDFLista');
+            const btnTxt = document.getElementById('btnModalBaixarTXTLista');
+
+            if (btnVer) btnVer.onclick = abrirModalListaAlunosNucleo;
+            if (btnDir) btnDir.onclick = () => baixarListaAlunosPDF(window._lockedNucleoData, window._lockedNucleoAlunos);
+            if (btnClose) btnClose.onclick = () => modal?.classList.remove('active');
+            if (btnCloseX) btnCloseX.onclick = () => modal?.classList.remove('active');
+            if (busca) busca.oninput = () => renderizarListaModalAlunosNucleo(busca.value);
+            if (btnPdf) btnPdf.onclick = () => baixarListaAlunosPDF(window._lockedNucleoData, window._lockedNucleoAlunos);
+            if (btnTxt) btnTxt.onclick = () => baixarListaAlunosTXT(window._lockedNucleoData, window._lockedNucleoAlunos);
+            if (modal) {
+                modal.onclick = (ev) => {
+                    if (ev.target === modal) modal.classList.remove('active');
+                };
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        async function initIndividualNucleoLinkMode() {
+            const param = detectarParametroNucleoDaUrl();
+            if (!param) return;
+            window._lockedNucleoParam = param;
+            const origin = typeof window.getIbraseRamOrigin === 'function'
+                ? window.getIbraseRamOrigin()
+                : 'https://sistema.plataformaintegra.com.br';
+            const qs = /^\d+$/.test(param)
+                ? `instituto=IBRASE&nucleo_id=${encodeURIComponent(param)}`
+                : `instituto=IBRASE&slug=${encodeURIComponent(param)}`;
+            try {
+                const resp = await fetch(`${origin}/api/public-nucleo-alunos?${qs}`, { cache: 'no-store' });
+                if (!resp.ok) return;
+                const json = await resp.json();
+                if (json && json.ok && json.nucleo) {
+                    aplicarNucleoIndividualNaTelaInicial(json.nucleo, json.alunos || []);
+                }
+            } catch (err) {
+                console.warn('[IBRASE] Falha ao carregar link individual do núcleo:', err);
+            }
+        }
 
         // ── Pré-carregamento Confiável de Caches (com Timeout Defensivo) ──
         function garantirCachesCarregados() {
@@ -6950,15 +7898,224 @@
 
         // ── Máscara Dinâmica de Telefone / WhatsApp (Impede Números Infinitos) ──
         
+        const UFS_BR_FALLBACK = [
+            { sigla: 'AC', nome: 'Acre' }, { sigla: 'AL', nome: 'Alagoas' }, { sigla: 'AP', nome: 'Amapá' },
+            { sigla: 'AM', nome: 'Amazonas' }, { sigla: 'BA', nome: 'Bahia' }, { sigla: 'CE', nome: 'Ceará' },
+            { sigla: 'DF', nome: 'Distrito Federal' }, { sigla: 'ES', nome: 'Espírito Santo' }, { sigla: 'GO', nome: 'Goiás' },
+            { sigla: 'MA', nome: 'Maranhão' }, { sigla: 'MT', nome: 'Mato Grosso' }, { sigla: 'MS', nome: 'Mato Grosso do Sul' },
+            { sigla: 'MG', nome: 'Minas Gerais' }, { sigla: 'PA', nome: 'Pará' }, { sigla: 'PB', nome: 'Paraíba' },
+            { sigla: 'PR', nome: 'Paraná' }, { sigla: 'PE', nome: 'Pernambuco' }, { sigla: 'PI', nome: 'Piauí' },
+            { sigla: 'RJ', nome: 'Rio de Janeiro' }, { sigla: 'RN', nome: 'Rio Grande do Norte' }, { sigla: 'RS', nome: 'Rio Grande do Sul' },
+            { sigla: 'RO', nome: 'Rondônia' }, { sigla: 'RR', nome: 'Roraima' }, { sigla: 'SC', nome: 'Santa Catarina' },
+            { sigla: 'SP', nome: 'São Paulo' }, { sigla: 'SE', nome: 'Sergipe' }, { sigla: 'TO', nome: 'Tocantins' }
+        ];
+        let _cacheEstadosIBGE = null;
+        let _promiseEstadosIBGE = null;
+        const _cacheCidadesIBGE = {};
+
+        function syncNaturalidadeHidden() {
+            const ufEl = document.getElementById('mat_naturalidade_uf');
+            const cidEl = document.getElementById('mat_naturalidade_cidade');
+            const hidEl = document.getElementById('mat_naturalidade');
+            if (!hidEl) return '';
+            const uf = (ufEl?.value || '').trim().toUpperCase();
+            const cid = (cidEl?.value || '').trim();
+            hidEl.value = (uf && cid) ? `${cid} - ${uf}` : '';
+            return hidEl.value;
+        }
+
+        async function carregarEstadosIBGE() {
+            const ufEl = document.getElementById('mat_naturalidade_uf');
+            if (!ufEl) return [];
+            if (_cacheEstadosIBGE && _cacheEstadosIBGE.length > 0) {
+                if (ufEl.options.length <= 1) preencherSelectEstadosIBGE(ufEl, _cacheEstadosIBGE);
+                return _cacheEstadosIBGE;
+            }
+            if (!_promiseEstadosIBGE) {
+                _promiseEstadosIBGE = (async () => {
+                    try {
+                        const r = await fetch('https://servicodados.ibge.gov.br/api/v1/localidades/estados?orderBy=nome', { cache: 'force-cache' });
+                        const arr = await r.json();
+                        if (Array.isArray(arr) && arr.length > 0) {
+                            _cacheEstadosIBGE = arr.map(e => ({ sigla: String(e.sigla).toUpperCase(), nome: e.nome }));
+                            return _cacheEstadosIBGE;
+                        }
+                    } catch (err) {
+                        console.warn('[IBGE] Falha ao carregar estados, usando lista oficial:', err);
+                    }
+                    _cacheEstadosIBGE = UFS_BR_FALLBACK;
+                    return _cacheEstadosIBGE;
+                })();
+            }
+            const lista = await _promiseEstadosIBGE;
+            preencherSelectEstadosIBGE(ufEl, lista);
+            return lista;
+        }
+
+        function preencherSelectEstadosIBGE(ufEl, lista) {
+            const atual = ufEl.value;
+            ufEl.innerHTML = '<option value="">Selecione o estado (UF)…</option>';
+            (lista || []).forEach(e => {
+                const opt = document.createElement('option');
+                opt.value = e.sigla;
+                opt.textContent = `${e.nome} (${e.sigla})`;
+                ufEl.appendChild(opt);
+            });
+            if (atual) ufEl.value = atual;
+        }
+
+        async function carregarCidadesIBGE(uf, preSelecionarCidade = '') {
+            const cidEl = document.getElementById('mat_naturalidade_cidade');
+            const fbEl = document.getElementById('feedback_ibge_nat');
+            if (!cidEl) return [];
+            const ufNorm = String(uf || '').trim().toUpperCase();
+            if (!ufNorm) {
+                cidEl.innerHTML = '<option value="">Selecione o estado primeiro…</option>';
+                cidEl.disabled = true;
+                syncNaturalidadeHidden();
+                if (fbEl) fbEl.textContent = '';
+                return [];
+            }
+
+            cidEl.disabled = true;
+            cidEl.innerHTML = `<option value="">Carregando municípios de ${ufNorm} (IBGE)…</option>`;
+            if (fbEl) fbEl.textContent = `Carregando cidades de ${ufNorm} via API oficial do IBGE...`;
+
+            try {
+                let cidades = _cacheCidadesIBGE[ufNorm];
+                if (!cidades) {
+                    const resp = await fetch(`https://servicodados.ibge.gov.br/api/v1/localidades/estados/${encodeURIComponent(ufNorm)}/municipios?orderBy=nome`, { cache: 'force-cache' });
+                    const arr = await resp.json();
+                    cidades = Array.isArray(arr) ? arr.map(c => c.nome) : [];
+                    if (cidades.length > 0) _cacheCidadesIBGE[ufNorm] = cidades;
+                }
+
+                cidEl.innerHTML = '<option value="">Selecione a cidade…</option>';
+                cidades.forEach(nome => {
+                    const opt = document.createElement('option');
+                    opt.value = nome;
+                    opt.textContent = nome;
+                    cidEl.appendChild(opt);
+                });
+                cidEl.disabled = false;
+                if (fbEl) fbEl.textContent = `${cidades.length} municípios de ${ufNorm} carregados (IBGE).`;
+
+                if (preSelecionarCidade) {
+                    const alvo = slugifyNucleoLocal(preSelecionarCidade);
+                    const match = Array.from(cidEl.options).find(o => o.value && slugifyNucleoLocal(o.value) === alvo);
+                    if (match) {
+                        cidEl.value = match.value;
+                    } else {
+                        const extra = document.createElement('option');
+                        extra.value = preSelecionarCidade;
+                        extra.textContent = preSelecionarCidade;
+                        cidEl.appendChild(extra);
+                        cidEl.value = preSelecionarCidade;
+                    }
+                }
+                syncNaturalidadeHidden();
+                return cidades;
+            } catch (e) {
+                console.warn('[IBGE] Falha ao carregar cidades:', e);
+                cidEl.disabled = false;
+                cidEl.innerHTML = '<option value="">Erro ao carregar cidades. Tente selecionar outro estado.</option>';
+                if (preSelecionarCidade) {
+                    const extra = document.createElement('option');
+                    extra.value = preSelecionarCidade;
+                    extra.textContent = preSelecionarCidade;
+                    cidEl.appendChild(extra);
+                    cidEl.value = preSelecionarCidade;
+                    syncNaturalidadeHidden();
+                }
+                if (fbEl) fbEl.textContent = 'Não foi possível consultar a lista do IBGE agora.';
+                return [];
+            }
+        }
+
+        async function setNaturalidadeIBGE(rawVal) {
+            const ufEl = document.getElementById('mat_naturalidade_uf');
+            const cidEl = document.getElementById('mat_naturalidade_cidade');
+            const hidEl = document.getElementById('mat_naturalidade');
+            await carregarEstadosIBGE();
+            const txt = String(rawVal || '').trim();
+            if (!txt) {
+                if (ufEl) ufEl.value = '';
+                if (cidEl) {
+                    cidEl.innerHTML = '<option value="">Selecione o estado primeiro…</option>';
+                    cidEl.disabled = true;
+                }
+                if (hidEl) hidEl.value = '';
+                const fbEl = document.getElementById('feedback_ibge_nat');
+                if (fbEl) fbEl.textContent = '';
+                return;
+            }
+
+            let uf = '';
+            let cidade = txt;
+            const m = txt.match(/^(.+?)\s*(?:-|\/|,)\s*([A-Za-z]{2})\s*$/) || txt.match(/^(.+?)\s+\(([A-Za-z]{2})\)\s*$/);
+            if (m) {
+                cidade = m[1].trim();
+                uf = m[2].toUpperCase();
+            } else if (/^[A-Za-z]{2}$/.test(txt)) {
+                uf = txt.toUpperCase();
+                cidade = '';
+            }
+            if (!uf) uf = 'RJ';
+            if (ufEl) ufEl.value = uf;
+            await carregarCidadesIBGE(uf, cidade);
+            if (hidEl && !hidEl.value) hidEl.value = txt;
+        }
+        window.setNaturalidadeIBGE = setNaturalidadeIBGE;
+
+        function setupNaturalidadeIBGE() {
+            const ufEl = document.getElementById('mat_naturalidade_uf');
+            const cidEl = document.getElementById('mat_naturalidade_cidade');
+            if (!ufEl || !cidEl) return;
+            carregarEstadosIBGE();
+            ufEl.addEventListener('change', () => {
+                carregarCidadesIBGE(ufEl.value, '');
+            });
+            cidEl.addEventListener('change', () => {
+                syncNaturalidadeHidden();
+            });
+        }
+
+        function atualizarFeedbackConfirmacaoWhatsapp() {
+            const wEl = document.getElementById('mat_whatsapp');
+            const cEl = document.getElementById('mat_whatsapp_confirm');
+            const fb = document.getElementById('feedback_whatsapp_confirm');
+            if (!wEl || !cEl || !fb) return;
+            const d1 = normalizarDigitosTelefoneBR(wEl.value);
+            const d2 = normalizarDigitosTelefoneBR(cEl.value);
+            if (!d2) {
+                fb.style.display = 'none';
+                fb.textContent = '';
+                return;
+            }
+            fb.style.display = 'block';
+            if (d1 && d1 === d2 && d1.length >= 10) {
+                fb.style.color = '#0f766e';
+                fb.textContent = 'Telefones conferem.';
+            } else {
+                fb.style.color = '#b91c1c';
+                fb.textContent = 'Os telefones informados não conferem.';
+            }
+        }
+
         function setupChkMesmoWhatsapp() {
             const chk = document.getElementById('chk_mesmo_whatsapp_resp');
             if (!chk) return;
             chk.addEventListener('change', (e) => {
                 const respWhats = document.getElementById('mat_resp_whatsapp');
+                const respWhatsConf = document.getElementById('mat_resp_whatsapp_confirm');
                 const alunoWhats = document.getElementById('mat_whatsapp');
                 if (e.target.checked && respWhats && alunoWhats) {
                     respWhats.value = alunoWhats.value;
                     respWhats.dispatchEvent(new Event('input'));
+                    if (respWhatsConf) {
+                        respWhatsConf.value = alunoWhats.value;
+                        respWhatsConf.dispatchEvent(new Event('input'));
+                    }
                 }
             });
         }
@@ -6966,11 +8123,14 @@
         function setupPhoneMask() {
             inicializarDatasSegmentadasPortal();
             setupChkMesmoWhatsapp();
-            const phoneInputs = document.querySelectorAll('#mat_whatsapp, #mat_resp_whatsapp, #mat_contato_emergencia, #solicitacao_whatsapp, input[name="whatsapp"], input[name="telefone"], input[name="resp_whatsapp"], input[name="contato_emergencia"]');
+            const phoneInputs = document.querySelectorAll('#mat_whatsapp, #mat_whatsapp_confirm, #mat_resp_whatsapp, #mat_resp_whatsapp_confirm, #mat_contato_emergencia, #solicitacao_whatsapp, input[name="whatsapp"], input[name="whatsapp_confirm"], input[name="telefone"], input[name="resp_whatsapp"], input[name="resp_whatsapp_confirm"], input[name="contato_emergencia"]');
             phoneInputs.forEach(input => {
                 input.setAttribute('maxlength', '20');
                 input.addEventListener('input', (e) => {
                     e.target.value = formatarMascaraTelefone(e.target.value);
+                    if (e.target.id === 'mat_whatsapp' || e.target.id === 'mat_whatsapp_confirm') {
+                        atualizarFeedbackConfirmacaoWhatsapp();
+                    }
                 });
                 input.addEventListener('paste', (e) => {
                     const txt = (e.clipboardData || window.clipboardData)?.getData('text') || '';
@@ -6978,6 +8138,9 @@
                         e.preventDefault();
                         e.target.value = formatarMascaraTelefone(txt);
                         e.target.dispatchEvent(new Event('change', { bubbles: true }));
+                        if (e.target.id === 'mat_whatsapp' || e.target.id === 'mat_whatsapp_confirm') {
+                            atualizarFeedbackConfirmacaoWhatsapp();
+                        }
                     }
                 });
             });
@@ -7718,6 +8881,7 @@
         // ── INICIAR EDIÇÃO DE MATRÍCULA (DENTRO DA JANELA DE 6 HORAS) ──
         async function iniciarEdicaoMatricula(matId, fallbackObj = null) {
             try {
+                restaurarEtapa3SemTravaNucleo();
                 let mat = null;
                 if (currentMatriculasList && currentMatriculasList.length > 0) {
                     mat = currentMatriculasList.find(m => String(m.id) === String(matId) || String(m.matricula) === String(matId));
@@ -7836,8 +9000,11 @@
 
                 preencherSelect('mat_sexo', mat.sexo);
                 preencherSelect('mat_raca', mat.raca);
-                preencher('mat_naturalidade', mat.naturalidade || '');
-                preencher('mat_whatsapp', formatarTelefoneValor(mat.whatsapp));
+                if (typeof setNaturalidadeIBGE === 'function') setNaturalidadeIBGE(mat.naturalidade || '');
+                const whatsEdFmt = formatarTelefoneValor(mat.whatsapp);
+                preencher('mat_whatsapp', whatsEdFmt);
+                preencher('mat_whatsapp_confirm', whatsEdFmt);
+                if (typeof atualizarFeedbackConfirmacaoWhatsapp === 'function') atualizarFeedbackConfirmacaoWhatsapp();
                 preencher('mat_email', mat.email || '');
                 preencher('mat_email_confirm', mat.email || '');
 
@@ -7854,7 +9021,9 @@
                 } else {
                     definirEstadoNomeResponsavelAguardando(true);
                 }
-                preencher('mat_resp_whatsapp', formatarTelefoneValor(mat.resp_whatsapp || ''));
+                const respWhatsEdFmt = formatarTelefoneValor(mat.resp_whatsapp || '');
+                preencher('mat_resp_whatsapp', respWhatsEdFmt);
+                preencher('mat_resp_whatsapp_confirm', respWhatsEdFmt);
                 preencherSelect('mat_resp_parentesco', mat.grau_parentesco || mat.resp_parentesco || mat.parentesco);
 
                 preencher('mat_cep', mat.cep || '');
@@ -8069,6 +9238,9 @@
 
                 projetos.forEach(p => {
                     if (p.ativo === false || p.ativo === 0 || p.ativo === 'false') return;
+                    if (window._lockedNucleoData && window._lockedNucleoData.projeto_id && String(p.id) !== String(window._lockedNucleoData.projeto_id)) {
+                        return;
+                    }
 
                     // FILTRO INFALÍVEL: Só exibe projeto se ele possuir núcleos ATIVOS e com CIDADE cadastrada
                     const pIdNum = parseInt(p.id);
@@ -8131,7 +9303,7 @@
                             ${!naFaixa || jaInscrito ? 'disabled' : ''}
                             onclick="iniciarMatriculaNoProjeto('${p.id}', '${escapeQuotes(p.nome)}')"
                         >
-                            <span>${jaInscrito ? 'Inscrição Já Realizada' : 'Inscrever-se neste Projeto'}</span>
+                            <span>${jaInscrito ? 'Inscrição Já Realizada' : (window._lockedNucleoData ? 'Inscrever-se no Núcleo ' + escapeHTML(window._lockedNucleoData.nome) : 'Inscrever-se neste Projeto')}</span>
                             <i data-lucide="arrow-right" style="width: 15px; height: 15px;"></i>
                         </button>
                     `;
@@ -8237,10 +9409,13 @@
             preencher('mat_nome_social', rec.nome_social || ultimaMat.nome_social);
             preencherSelect('mat_sexo', rec.sexo || ultimaMat.sexo);
             preencherSelect('mat_raca', rec.raca || ultimaMat.raca);
-            preencher('mat_naturalidade', rec.naturalidade || ultimaMat.naturalidade);
+            if (typeof setNaturalidadeIBGE === 'function') setNaturalidadeIBGE(rec.naturalidade || ultimaMat.naturalidade || '');
 
             // === Contato ===
-            preencher('mat_whatsapp', formatarTelefoneValor(rec.whatsapp || ultimaMat.whatsapp));
+            const whatsCarregadoFmt = formatarTelefoneValor(rec.whatsapp || ultimaMat.whatsapp);
+            preencher('mat_whatsapp', whatsCarregadoFmt);
+            preencher('mat_whatsapp_confirm', whatsCarregadoFmt);
+            if (typeof atualizarFeedbackConfirmacaoWhatsapp === 'function') atualizarFeedbackConfirmacaoWhatsapp();
             const emailCarregado = rec.email || ultimaMat.email || '';
             preencher('mat_email', emailCarregado);
             preencher('mat_email_confirm', emailCarregado);
@@ -8284,7 +9459,9 @@
             document.getElementById('mat_resp_cpf').required = isMenor;
             document.getElementById('mat_resp_nome').required = isMenor;
             const respWhatsEl = document.getElementById('mat_resp_whatsapp');
+            const respWhatsConfEl = document.getElementById('mat_resp_whatsapp_confirm');
             if (respWhatsEl) respWhatsEl.required = isMenor;
+            if (respWhatsConfEl) respWhatsConfEl.required = isMenor;
             if (isMenor) {
                 const ultimaRespDob = sanearDataRespExistente(ultimaMat.resp_data_nasc || '');
                 travarCampoCpfResponsavel(false);
@@ -8299,11 +9476,18 @@
                 } else {
                     definirEstadoNomeResponsavelAguardando(true);
                 }
-                preencher('mat_resp_whatsapp', formatarTelefoneValor(ultimaMat.resp_whatsapp || ''));
+                const respWhatsPreFmt = formatarTelefoneValor(ultimaMat.resp_whatsapp || '');
+                preencher('mat_resp_whatsapp', respWhatsPreFmt);
+                preencher('mat_resp_whatsapp_confirm', respWhatsPreFmt);
             }
 
             // Carrega as Cidades e os Núcleos de Imediato (0ms de espera)
             carregarCidadesDoProjeto(projId);
+            if (window._lockedNucleoData && (!window._lockedNucleoData.projeto_id || String(window._lockedNucleoData.projeto_id) === String(projId))) {
+                aplicarTravaNucleoIndividualNaEtapa3(window._lockedNucleoData);
+            } else {
+                restaurarEtapa3SemTravaNucleo();
+            }
 
             irParaPasso(1);
             window.scrollTo({ top: 40, behavior: 'smooth' });
@@ -9129,13 +10313,44 @@
                     nomeInput.value = valNome.nome;
                 } // Padroniza visualmente em Title Case
 
-                // 2. Validação estrita de Telefone / WhatsApp do Participante (Anti-padrão)
+                // 1b. Validação da Naturalidade (IBGE: Estado + Cidade)
+                const natUfEl = document.getElementById('mat_naturalidade_uf');
+                const natCidEl = document.getElementById('mat_naturalidade_cidade');
+                if (!natUfEl?.value) {
+                    animarErroCampo(natUfEl);
+                    alert('Selecione o Estado de Nascimento (UF) na Naturalidade.');
+                    natUfEl?.focus();
+                    return false;
+                }
+                if (!natCidEl?.value) {
+                    animarErroCampo(natCidEl);
+                    alert('Selecione a Cidade de Nascimento (Naturalidade).');
+                    natCidEl?.focus();
+                    return false;
+                }
+                syncNaturalidadeHidden();
+
+                // 2. Validação estrita de Telefone / WhatsApp do Participante + Confirmação 2x
                 const w = document.getElementById('mat_whatsapp');
                 const detWhats = validarTelefoneDetalhado(w?.value);
                 if (!detWhats.valido) {
                     animarErroCampo(w);
                     alert('Telefone / WhatsApp do participante: ' + detWhats.motivo);
                     w?.focus();
+                    return false;
+                }
+                const wConf = document.getElementById('mat_whatsapp_confirm');
+                const wConfDigits = normalizarDigitosTelefoneBR(wConf?.value);
+                if (!wConfDigits) {
+                    animarErroCampo(wConf);
+                    alert('Por favor, confirme seu Telefone / WhatsApp digitando-o novamente no campo de confirmação.');
+                    wConf?.focus();
+                    return false;
+                }
+                if (wConfDigits !== detWhats.limpo) {
+                    animarErroCampo(wConf);
+                    alert('Os telefones informados não conferem.\nConfira se digitou exatamente o mesmo DDD e número nos dois campos.');
+                    wConf?.focus();
                     return false;
                 }
                 const emergInputEl = document.getElementById('mat_contato_emergencia');
@@ -9268,6 +10483,20 @@
                         animarErroCampo(respWhatsEl);
                         alert('Telefone / WhatsApp do Responsável: ' + detRespW.motivo);
                         respWhatsEl?.focus();
+                        return false;
+                    }
+                    const respWhatsConfEl = document.getElementById('mat_resp_whatsapp_confirm');
+                    const respWhatsConfDigits = normalizarDigitosTelefoneBR(respWhatsConfEl?.value);
+                    if (!respWhatsConfDigits) {
+                        animarErroCampo(respWhatsConfEl);
+                        alert('Por favor, confirme o Telefone / WhatsApp do Responsável repetindo o número no campo de confirmação.');
+                        respWhatsConfEl?.focus();
+                        return false;
+                    }
+                    if (respWhatsConfDigits !== detRespW.limpo) {
+                        animarErroCampo(respWhatsConfEl);
+                        alert('Os telefones do Responsável Legal não conferem.\nCertifique-se de digitar o mesmo número nos dois campos.');
+                        respWhatsConfEl?.focus();
                         return false;
                     }
                 }
@@ -9432,7 +10661,7 @@
                     if (blocoResp) blocoResp.style.display = 'none';
                     const blocoAdulto = document.getElementById('blocoAdultoInfo');
                     if (blocoAdulto) blocoAdulto.style.display = 'none';
-                    ['mat_resp_nome', 'mat_resp_cpf', 'mat_resp_whatsapp'].forEach(id => {
+                    ['mat_resp_nome', 'mat_resp_cpf', 'mat_resp_whatsapp', 'mat_resp_whatsapp_confirm'].forEach(id => {
                         const el = document.getElementById(id);
                         if (el) el.required = false;
                     });
@@ -9486,7 +10715,7 @@
                 if (blocoResp) blocoResp.style.display = isMenor ? 'block' : 'none';
                 const blocoAdulto = document.getElementById('blocoAdultoInfo');
                 if (blocoAdulto) blocoAdulto.style.display = isMenor ? 'none' : 'block';
-                ['mat_resp_nome', 'mat_resp_cpf', 'mat_resp_whatsapp'].forEach(id => {
+                ['mat_resp_nome', 'mat_resp_cpf', 'mat_resp_whatsapp', 'mat_resp_whatsapp_confirm'].forEach(id => {
                     const el = document.getElementById(id);
                     if (el) el.required = isMenor;
                 });
@@ -9670,30 +10899,146 @@
             };
         }
 
-        // ── Auto-busca de CEP via ViaCEP ──
+        // ── Auto-busca instantânea de CEP via Hub do Desenvolvedor (com fallback automático) ──
         function setupCEPAutoLookup() {
             const cepInput = document.getElementById('mat_cep');
+            const fbCep = document.getElementById('feedback_cep_lookup');
             if (!cepInput) return;
 
-            cepInput.addEventListener('blur', async () => {
-                const cep = cepInput.value.replace(/\D/g, '');
-                if (cep.length === 8) {
-                    try {
-                        const r = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
-                        const d = await r.json();
-                        if (!d.erro) {
-                            if (d.logradouro) document.getElementById('mat_endereco').value = d.logradouro;
-                            if (d.bairro) document.getElementById('mat_bairro').value = d.bairro;
-                            if (d.localidade) document.getElementById('mat_cidade').value = d.localidade;
-                            if (d.uf && document.getElementById('mat_uf')) document.getElementById('mat_uf').value = d.uf.toUpperCase();
-                            if (d.complemento && document.getElementById('mat_complemento') && !document.getElementById('mat_complemento').value) {
-                                document.getElementById('mat_complemento').value = d.complemento;
-                            }
-                            document.getElementById('mat_numero').focus();
+            let _ultimoCepConsultado = '';
+            let _cepAbortCtrl = null;
+
+            function setCepFeedback(texto, cor = 'var(--text-muted)') {
+                if (!fbCep) return;
+                fbCep.style.color = cor;
+                fbCep.textContent = texto || '';
+            }
+
+            async function buscarEnderecoPorCep(cepDigits, signal) {
+                // 1. Primário: Hub do Desenvolvedor via N8N
+                try {
+                    const rHub = await fetch(`${API.consultarCEP}?cep=${cepDigits}`, { signal, cache: 'no-store' });
+                    if (rHub.ok) {
+                        const raw = await rHub.json();
+                        const item = Array.isArray(raw) ? raw[0] : raw;
+                        const res = (item && typeof item === 'object' && item.result && typeof item.result === 'object') ? item.result : item;
+                        if (item && item.status !== false && !item.erro && res && (res.logradouro || res.localidade || res.cidade || res.bairro)) {
+                            return {
+                                logradouro: res.logradouro || res.endereco || '',
+                                bairro: res.bairro || '',
+                                localidade: res.localidade || res.cidade || '',
+                                uf: (res.uf || res.estado || '').toUpperCase(),
+                                complemento: res.complemento || '',
+                                origem: 'Hub do Desenvolvedor',
+                            };
                         }
-                    } catch(e) {
-                        console.warn('Falha no ViaCEP:', e);
                     }
+                } catch (err) {
+                    if (err && err.name === 'AbortError') throw err;
+                    console.warn('[CEP] Falha no Hub do Desenvolvedor:', err);
+                }
+
+                // 2. Fallback 1: AwesomeAPI
+                try {
+                    const rAw = await fetch(`https://cep.awesomeapi.com.br/json/${cepDigits}`, { signal, cache: 'no-store' });
+                    if (rAw.ok) {
+                        const aw = await rAw.json();
+                        if (aw && !aw.status && (aw.address || aw.city || aw.district)) {
+                            return {
+                                logradouro: aw.address || aw.address_name || '',
+                                bairro: aw.district || '',
+                                localidade: aw.city || '',
+                                uf: (aw.state || '').toUpperCase(),
+                                complemento: '',
+                                origem: 'AwesomeAPI',
+                            };
+                        }
+                    }
+                } catch (err) {
+                    if (err && err.name === 'AbortError') throw err;
+                }
+
+                // 3. Fallback 2: ViaCEP
+                try {
+                    const rVia = await fetch(`https://viacep.com.br/ws/${cepDigits}/json/`, { signal, cache: 'no-store' });
+                    if (rVia.ok) {
+                        const v = await rVia.json();
+                        if (v && !v.erro && (v.logradouro || v.localidade || v.bairro)) {
+                            return {
+                                logradouro: v.logradouro || '',
+                                bairro: v.bairro || '',
+                                localidade: v.localidade || '',
+                                uf: (v.uf || '').toUpperCase(),
+                                complemento: v.complemento || '',
+                                origem: 'ViaCEP',
+                            };
+                        }
+                    }
+                } catch (err) {
+                    if (err && err.name === 'AbortError') throw err;
+                }
+
+                return null;
+            }
+
+            async function consultarCepInstantaneo(cepDigits, { focusNumero = true, force = false } = {}) {
+                if (!cepDigits || cepDigits.length !== 8) return;
+                if (!force && cepDigits === _ultimoCepConsultado) return;
+                _ultimoCepConsultado = cepDigits;
+
+                if (_cepAbortCtrl) _cepAbortCtrl.abort();
+                _cepAbortCtrl = new AbortController();
+                const signal = _cepAbortCtrl.signal;
+
+                setCepFeedback('Consultando CEP via Hub do Desenvolvedor...', '#b45309');
+
+                try {
+                    const d = await buscarEnderecoPorCep(cepDigits, signal);
+                    if (signal.aborted) return;
+                    if (d) {
+                        if (d.logradouro && document.getElementById('mat_endereco')) document.getElementById('mat_endereco').value = d.logradouro;
+                        if (d.bairro && document.getElementById('mat_bairro')) document.getElementById('mat_bairro').value = d.bairro;
+                        if (d.localidade && document.getElementById('mat_cidade')) document.getElementById('mat_cidade').value = d.localidade;
+                        if (d.uf && document.getElementById('mat_uf')) document.getElementById('mat_uf').value = d.uf;
+                        if (d.complemento && document.getElementById('mat_complemento') && !document.getElementById('mat_complemento').value) {
+                            document.getElementById('mat_complemento').value = d.complemento;
+                        }
+                        setCepFeedback(`Endereço preenchido automaticamente (${d.origem}).`, '#0f766e');
+                        if (focusNumero) {
+                            const numEl = document.getElementById('mat_numero');
+                            if (numEl && !numEl.value) numEl.focus();
+                        }
+                    } else {
+                        setCepFeedback('CEP não localizado automaticamente. Preencha o endereço manualmente.', '#b45309');
+                    }
+                } catch (e) {
+                    if (e && e.name === 'AbortError') return;
+                    console.warn('Falha ao consultar CEP:', e);
+                    setCepFeedback('Não foi possível consultar o CEP. Preencha o endereço manualmente.', '#b45309');
+                }
+            }
+
+            window.consultarCepInstantaneo = consultarCepInstantaneo;
+
+            cepInput.addEventListener('input', () => {
+                const digits = cepInput.value.replace(/\D/g, '').slice(0, 8);
+                cepInput.value = digits.length > 5 ? `${digits.slice(0, 5)}-${digits.slice(5)}` : digits;
+                if (digits.length === 8) {
+                    consultarCepInstantaneo(digits, { focusNumero: true });
+                } else {
+                    _ultimoCepConsultado = '';
+                    if (_cepAbortCtrl) {
+                        _cepAbortCtrl.abort();
+                        _cepAbortCtrl = null;
+                    }
+                    setCepFeedback('');
+                }
+            });
+
+            cepInput.addEventListener('blur', () => {
+                const digits = cepInput.value.replace(/\D/g, '').slice(0, 8);
+                if (digits.length === 8 && digits !== _ultimoCepConsultado) {
+                    consultarCepInstantaneo(digits, { focusNumero: false });
                 }
             });
         }
