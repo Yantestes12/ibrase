@@ -1855,6 +1855,33 @@
             background: rgba(239, 68, 68, 0.08);
             color: #b91c1c;
         }
+        .nucleo-vagas-pill.is-pausado {
+            border-color: #d6cfc4;
+            background: #f3efe8;
+            color: #575047;
+        }
+        .nucleo-paused-banner {
+            margin-top: 10px;
+            padding: 11px 13px;
+            border-radius: 9px;
+            border: 1px solid #dfd8cc;
+            border-left: 3px solid #786c5e;
+            background: #f7f4ee;
+            text-align: left;
+        }
+        .nucleo-paused-title {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: #3f3831;
+            margin-bottom: 3px;
+        }
+        .nucleo-paused-sub {
+            display: block;
+            font-size: 12.5px;
+            line-height: 1.45;
+            color: #575047;
+        }
         .nucleo-hero-location {
             display: block;
             font-size: 13.5px;
@@ -2241,7 +2268,7 @@
         <div id="participantHub" style="display: none; flex-direction: column;">
             
             <!-- Resumo do Aluno Identificado -->
-            <div class="minimal-card" style="padding: 18px 20px;">
+            <div class="minimal-card" id="cardResumoAluno" style="padding: 18px 20px; order: -2;">
                 <div class="student-header-box" style="margin-bottom: 0; padding-bottom: 0; border-bottom: none;">
                     <div class="student-meta">
                         <h3 id="studentDisplayName">---</h3>
@@ -6252,15 +6279,28 @@
             }
         }
 
+        function isNucleoAtivoFlag(n) {
+            return Boolean(n) && n.captacao_pausada !== true && n.ativo !== false && n.ativo !== 0 && n.ativo !== '0' && n.ativo !== 'false';
+        }
+
+        function isLockedNucleoPausado() {
+            return Boolean(window._lockedNucleoData) && !isNucleoAtivoFlag(window._lockedNucleoData);
+        }
+
+        function obterTextoPadraoBotaoConsulta() {
+            return isLockedNucleoPausado() ? 'Consultar minha inscrição' : 'Consultar CPF';
+        }
+
         function aplicarNucleoIndividualNaTelaInicial(nd, alunos) {
             window._lockedNucleoData = nd;
             window._lockedNucleoAlunos = Array.isArray(alunos) ? alunos : [];
+            const ativoFlag = isNucleoAtivoFlag(nd);
 
             // Garante que núcleo recém-criado pelo Admin já exista em _cacheNucleos mesmo antes da expiração do cache local
             if (nd && nd.id != null) {
                 if (!Array.isArray(window._cacheNucleos)) window._cacheNucleos = [];
                 const idx = window._cacheNucleos.findIndex(item => item && String(item.id) === String(nd.id));
-                const syncedItem = { ...nd, ativo: nd.ativo !== false };
+                const syncedItem = { ...nd, ativo: ativoFlag };
                 if (idx >= 0) {
                     window._cacheNucleos[idx] = { ...window._cacheNucleos[idx], ...syncedItem };
                 } else {
@@ -6283,14 +6323,18 @@
             const footerBar = document.getElementById('nucleoPublicFooterBar');
             const instEl = document.getElementById('nucleoInstrutorNome');
             const countEl = document.getElementById('nucleoListaCount');
+            const btnTxtEl = document.getElementById('btnConsultarCPFText');
 
             if (badges) badges.style.display = 'flex';
             if (projBadge) {
                 projBadge.textContent = [nd.projeto_nome || 'IBRASE', nd.modalidade_nome].filter(Boolean).join(' · ');
             }
             if (vagasBadge) {
-                vagasBadge.classList.remove('is-reserva', 'is-esgotado');
-                if (nd.esgotado) {
+                vagasBadge.classList.remove('is-reserva', 'is-esgotado', 'is-pausado');
+                if (!ativoFlag) {
+                    vagasBadge.classList.add('is-pausado');
+                    vagasBadge.textContent = 'Inscrições pausadas';
+                } else if (nd.esgotado) {
                     vagasBadge.classList.add('is-esgotado');
                     vagasBadge.textContent = `Vagas Esgotadas (${nd.inscritos}/${nd.vagasTotais || nd.vagas})`;
                 } else if (nd.emReserva) {
@@ -6305,8 +6349,13 @@
             if (titleEl) titleEl.textContent = `Núcleo ${nd.nome}`;
             if (descEl) {
                 const endFmt = formatarEnderecoNucleo(nd);
-                descEl.innerHTML = `${endFmt ? `<span class="nucleo-hero-location">${escapeHTML(endFmt)}</span>` : ''}<span class="nucleo-hero-instruction">Digite o CPF do aluno para iniciar a matrícula ou consultar a inscrição.</span>`;
+                if (!ativoFlag) {
+                    descEl.innerHTML = `${endFmt ? `<span class="nucleo-hero-location">${escapeHTML(endFmt)}</span>` : ''}<div class="nucleo-paused-banner" role="status"><span class="nucleo-paused-title">Novas inscrições pausadas neste núcleo</span><span class="nucleo-paused-sub">A coordenação pedagógica pausou temporariamente novas matrículas. Quem já está matriculado pode informar o CPF abaixo para consultar a inscrição, baixar a ficha em PDF ou atualizar dados.</span></div>`;
+                } else {
+                    descEl.innerHTML = `${endFmt ? `<span class="nucleo-hero-location">${escapeHTML(endFmt)}</span>` : ''}<span class="nucleo-hero-instruction">Digite o CPF do aluno para iniciar a matrícula ou consultar a inscrição.</span>`;
+                }
             }
+            if (btnTxtEl) btnTxtEl.textContent = obterTextoPadraoBotaoConsulta();
             if (instEl) instEl.textContent = formatarNomeInstrutorDisplay(nd.instrutor);
             if (countEl) countEl.textContent = String(window._lockedNucleoAlunos.length);
             if (footerBar) footerBar.style.display = 'flex';
@@ -7561,7 +7610,7 @@
                             const fbNovo = document.getElementById('feedbackIdadeNovo');
                             if (fbNovo) fbNovo.style.display = 'none';
                             const txtEl = document.getElementById('btnConsultarCPFText');
-                            if (txtEl) txtEl.textContent = 'Consultar CPF';
+                            if (txtEl) txtEl.textContent = obterTextoPadraoBotaoConsulta();
                         }
                         if (v.length === 0) esconderFeedback();
                     }
@@ -7642,7 +7691,7 @@
                     const fbNovo = document.getElementById('feedbackIdadeNovo');
                     if (fbNovo) fbNovo.style.display = 'none';
                     const txtEl = document.getElementById('btnConsultarCPFText');
-                    if (txtEl) txtEl.textContent = 'Consultar CPF';
+                    if (txtEl) txtEl.textContent = obterTextoPadraoBotaoConsulta();
                     if (input) {
                         input.focus();
                         input.select();
@@ -7716,7 +7765,7 @@
                     const fbNovo = document.getElementById('feedbackIdadeNovo');
                     if (fbNovo) fbNovo.style.display = 'none';
                     const txtEl = document.getElementById('btnConsultarCPFText');
-                    if (txtEl) txtEl.textContent = 'Consultar CPF';
+                    if (txtEl) txtEl.textContent = obterTextoPadraoBotaoConsulta();
                     btnClear.style.display = 'none';
                     esconderFeedback();
                 });
@@ -8352,12 +8401,13 @@
                 // Consulta oficial + banco unificado
                 const resCPF = await fetchJsonWithTimeout(urlCPF, {}, 10000);
 
-                // Aguarda até 2.5s pelas matrículas caso consultarcpf já tenha retornado
+                // Aguarda pelas matrículas antes de prosseguir (em núcleo pausado espera até 6.5s para não perder matrícula ativa)
+                const matWaitMs = isLockedNucleoPausado() ? 6500 : 2500;
                 let resMat = null;
                 try {
                     resMat = await Promise.race([
                         promMat,
-                        new Promise(resolve => setTimeout(() => resolve(null), 2500))
+                        new Promise(resolve => setTimeout(() => resolve(null), matWaitMs))
                     ]);
                 } catch(e) {}
 
@@ -8423,6 +8473,21 @@
 
                 currentMatriculasList = matriculasEncontradas;
 
+                if (isLockedNucleoPausado() && matriculasEncontradas.length === 0) {
+                    const boxConf = document.getElementById('boxConfirmaCPF');
+                    const boxNasc = document.getElementById('boxDataNascNovo');
+                    const txtBtn = document.getElementById('btnConsultarCPFText');
+                    if (boxConf) boxConf.style.display = 'none';
+                    if (boxNasc) boxNasc.style.display = 'none';
+                    if (txtBtn) txtBtn.textContent = obterTextoPadraoBotaoConsulta();
+                    const nomeNucPausado = window._lockedNucleoData?.nome || 'selecionado';
+                    mostrarFeedback(
+                        'info',
+                        `Não encontramos matrícula ativa para este CPF. No momento, novas inscrições estão pausadas pela coordenação pedagógica no Núcleo ${nomeNucPausado}.`
+                    );
+                    return;
+                }
+
                 const temNomeBanco = String(dadosAluno?.nome_da_pf || dadosAluno?.aluno_nome || dadosAluno?.nome || matriculasEncontradas[0]?.aluno_nome || '').trim();
                 const nomeAluno = temNomeBanco || 'Novo Participante';
                 let nascAluno = String(dadosAluno?.data_nascimento || dadosAluno?.nascimento || dadosAluno?.dados_recentes?.data_nascimento || matriculasEncontradas[0]?.data_nascimento || '').trim();
@@ -8443,7 +8508,7 @@
                 };
 
                 // Se não há data de nascimento no cadastro (novo participante ou não retornado pela Receita):
-                if (!nascAluno) {
+                if (!nascAluno && !(isLockedNucleoPausado() && matriculasEncontradas.length > 0)) {
                     if (boxConfirmaCPF) boxConfirmaCPF.style.display = 'none';
                     if (boxDataNasc) boxDataNasc.style.display = 'block';
 
@@ -8493,11 +8558,26 @@
                     nasc_oficial: nascAluno || null
                 };
 
-                mostrarFeedback('success', temNomeBanco ? `Identificado: ${nomeAluno}` : `Data confirmada (${idadeAluno} anos)! Redirecionando...`);
+                mostrarFeedback(
+                    'success',
+                    temNomeBanco
+                        ? `Identificado: ${nomeAluno}`
+                        : (idadeAluno !== null ? `Data confirmada (${idadeAluno} anos)! Redirecionando...` : 'Matrícula localizada! Carregando seu painel...')
+                );
                 setTimeout(() => apresentarPainelDoAluno(), 200);
 
             } catch(err) {
                 console.warn('Consulta do aluno via webhook demorou ou falhou, prosseguindo com fluxo seguro:', err);
+                if (isLockedNucleoPausado()) {
+                    const boxConf = document.getElementById('boxConfirmaCPF');
+                    const boxNasc = document.getElementById('boxDataNascNovo');
+                    const txtBtn = document.getElementById('btnConsultarCPFText');
+                    if (boxConf) boxConf.style.display = 'none';
+                    if (boxNasc) boxNasc.style.display = 'none';
+                    if (txtBtn) txtBtn.textContent = obterTextoPadraoBotaoConsulta();
+                    mostrarFeedback('error', 'Não foi possível consultar as matrículas deste núcleo agora. Tente novamente em instantes.');
+                    return;
+                }
                 // NUNCA TRAVAR O ALUNO! O CPF é matematicamente autêntico.
                 _lastCpfConsultado = cpfNum;
                 _lastCpfCache = {
@@ -8530,6 +8610,12 @@
             document.getElementById('cardConsultaCPF').style.display = 'none';
             const hub = document.getElementById('participantHub');
             hub.style.display = 'flex';
+            const secProj = document.getElementById('sectionProjetosAbertos');
+            const secHist = document.getElementById('sectionHistorico');
+            if (secHist && secProj) {
+                const pausado = isLockedNucleoPausado();
+                secHist.style.order = pausado ? '-1' : '';
+            }
 
             const nome = currentStudentData.nome;
             document.getElementById('studentDisplayName').textContent = nome;
@@ -9236,6 +9322,33 @@
                 // Limpa o loader somente agora que todos os dados estão prontos para exibição imediata
                 container.innerHTML = '';
 
+                const secProjTitle = document.querySelector('#sectionProjetosAbertos h2');
+                const secProjDesc = document.querySelector('#sectionProjetosAbertos .desc-clean');
+                if (isLockedNucleoPausado()) {
+                    if (secProjTitle) secProjTitle.textContent = 'Situação deste Núcleo';
+                    if (secProjDesc) secProjDesc.textContent = 'Status de novas matrículas neste núcleo.';
+                    const card = document.createElement('div');
+                    card.className = 'project-tile';
+                    card.style.gridColumn = '1 / -1';
+                    const nomeNuc = window._lockedNucleoData?.nome || 'selecionado';
+                    card.innerHTML = `
+                        <div class="project-tile-top">
+                            <div class="project-badge-row">
+                                <span class="nucleo-vagas-pill is-pausado">Inscrições pausadas</span>
+                                <span style="font-size: 11px; font-weight: 800; color: var(--c-laranja-texto);">IBRASE</span>
+                            </div>
+                            <h4 class="project-name-clean">Núcleo ${escapeHTML(nomeNuc)}</h4>
+                            <p class="project-desc-clean">O recebimento de novas matrículas neste núcleo está temporariamente pausado pela coordenação pedagógica. Sua inscrição ativa permanece válida acima em Suas Inscrições.</p>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                    if (window.lucide) lucide.createIcons();
+                    return;
+                } else {
+                    if (secProjTitle) secProjTitle.textContent = 'Projetos com Inscrições Abertas';
+                    if (secProjDesc) secProjDesc.textContent = 'Selecione um projeto para realizar sua matrícula oficial.';
+                }
+
                 projetos.forEach(p => {
                     if (p.ativo === false || p.ativo === 0 || p.ativo === 'false') return;
                     if (window._lockedNucleoData && window._lockedNucleoData.projeto_id && String(p.id) !== String(window._lockedNucleoData.projeto_id)) {
@@ -9330,6 +9443,10 @@
 
         // ── Iniciar Matrícula em Projeto Específico ──
         async function iniciarMatriculaNoProjeto(projId, projNome) {
+            if (isLockedNucleoPausado()) {
+                alert(`As inscrições no Núcleo ${window._lockedNucleoData?.nome || 'selecionado'} estão pausadas pela coordenação pedagógica no momento.`);
+                return;
+            }
             TelemetriaTracker.registrarInicioFormulario();
             TelemetriaTracker.registrarAcao('clique_projeto', projNome, { projeto_id: projId });
             const projObj = (currentProjectsList || []).find(p => String(p.id) === String(projId));
@@ -9493,6 +9610,16 @@
             window.scrollTo({ top: 40, behavior: 'smooth' });
         }
 
+        function obterNucleoEdicaoAtualId() {
+            const modoEd = (document.getElementById('hidden_modo_edicao')?.value === 'true');
+            if (!modoEd) return '';
+            const matId = document.getElementById('hidden_matricula_id')?.value;
+            const matOrig = (currentMatriculasList || []).find(
+                m => String(m.id) === String(matId) || String(m.matricula) === String(matId)
+            ) || window._ultimoPayloadMatricula;
+            return matOrig && matOrig.nucleo_id ? String(matOrig.nucleo_id) : '';
+        }
+
         // ── LÓGICA INFALÍVEL DE CIDADE -> NÚCLEOS (Bairro + Modalidade em Quadradinhos) ──
         function carregarCidadesDoProjeto(projId) {
             const selectCid = document.getElementById('select_cidade_filtro');
@@ -9515,9 +9642,10 @@
                 console.error('[IBRASE] carregarCidadesDoProjeto: projId inválido =', projId);
                 return;
             }
+            const edNucId = obterNucleoEdicaoAtualId();
             const nucleosDoProj = nucleos.filter(n =>
                 parseInt(n.projeto_id) === pIdNum &&
-                n.ativo !== false && n.ativo !== 0 && n.ativo !== 'false'
+                (isNucleoAtivoFlag(n) || (edNucId && String(n.id) === edNucId))
             );
 
             // Coleta cidades únicas de forma limpa
@@ -9648,9 +9776,10 @@
                 return;
             }
 
-            // NÍVEL 1: Filtra apenas núcleos ATIVOS do projeto E pela cidade selecionada
+            // NÍVEL 1: Filtra apenas núcleos ATIVOS do projeto (ou o núcleo atual em modo de edição) pela cidade selecionada
+            const edNucId = obterNucleoEdicaoAtualId();
             let filtrados = nucleos.filter(n => {
-                if (n.ativo === false || n.ativo === 0 || n.ativo === 'false') return false;
+                if (!isNucleoAtivoFlag(n) && !(edNucId && String(n.id) === edNucId)) return false;
                 const matchProj = parseInt(n.projeto_id) === pIdNum; // SEM bypass: obrigatório ter projeto
                 const cid = resolverCidade(n);
                 const matchCid = String(cid).trim().toLowerCase() === String(cidadeEscolhida).trim().toLowerCase();
@@ -9747,7 +9876,10 @@
             const container = document.getElementById('nucleosCardsContainer');
             container.innerHTML = '';
 
-            const ativos = (nucleosDaMod || []).filter(n => n.ativo !== false && n.ativo !== 0 && n.ativo !== 'false');
+            const edNucId = obterNucleoEdicaoAtualId();
+            const ativos = (nucleosDaMod || []).filter(n =>
+                isNucleoAtivoFlag(n) || (edNucId && String(n.id) === edNucId)
+            );
             if (ativos.length === 0) {
                 container.innerHTML = '<div style="grid-column: 1 / -1; color: var(--text-muted); font-size: 13px; padding: 20px; text-align: center; border: 1px solid var(--border-pencil); border-radius: var(--radius-input);">Nenhum núcleo ativo com vagas abertas para esta modalidade no momento.</div>';
                 return;
@@ -10544,6 +10676,10 @@
                     const matOriginal = (currentMatriculasList || []).find(m => String(m.id) === String(matriculaEditandoId) || String(m.matricula) === String(matriculaEditandoId)) || window._ultimoPayloadMatricula;
                     const mesmoNucleoJaMatriculado = modoEdicaoAtivo && matOriginal && String(matOriginal.nucleo_id) === String(nId);
 
+                    if (!isNucleoAtivoFlag(nucleoEscolhido) && !mesmoNucleoJaMatriculado) {
+                        alert(`Atenção: As novas inscrições no núcleo "${nucleoEscolhido.nome || 'selecionado'}" estão pausadas pela coordenação pedagógica no momento.`);
+                        return false;
+                    }
                     if (infoVagas.esgotado && !mesmoNucleoJaMatriculado) {
                         alert(`Atenção: O núcleo "${nucleoEscolhido.nome || 'selecionado'}" atingiu a capacidade máxima (${infoVagas.inscritos}/${infoVagas.vagasTotais} vagas preenchidas, incluindo 10% de cadastro de reserva) e não pode receber novas inscrições.\n\nPor favor, escolha outro núcleo ou modalidade esportiva.`);
                         return false;
@@ -11110,7 +11246,7 @@
             const fbNovo = document.getElementById('feedbackIdadeNovo');
             if (fbNovo) fbNovo.style.display = 'none';
             const txtEl = document.getElementById('btnConsultarCPFText');
-            if (txtEl) txtEl.textContent = 'Consultar CPF';
+            if (txtEl) txtEl.textContent = obterTextoPadraoBotaoConsulta();
 
             document.getElementById('inputCPF').value = ''; document.querySelector('.cpf-input-wrapper')?.classList.remove('is-cpf-valid');
             document.getElementById('btnClearCPF').style.display = 'none';
