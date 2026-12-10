@@ -2317,7 +2317,7 @@
     <!-- ── TOPO INSTITUCIONAL COM LOGOS ── -->
     <header class="topbar-minimal">
         <div class="topbar-left">
-            <img src="/logo_integra.png" alt="Integra" class="topbar-simbolo-integra" onerror="if(this.dataset.fb)return;this.dataset.fb=1;this.src='logo_integra.png'">
+            <img src="/logo_integra.png?v=20261210" alt="Integra" class="topbar-simbolo-integra" onerror="if(this.dataset.fb)return;this.dataset.fb=1;this.src='logo_integra.png?v=20261210'">
             <span class="topbar-brand-title">Plataforma Integra</span>
         </div>
         <div class="topbar-right">
@@ -2649,6 +2649,13 @@
                         <div class="form-group">
                             <label class="field-label" for="mat_email_confirm">Confirmação do E-mail: <span class="req">*</span></label>
                             <input type="email" id="mat_email_confirm" name="email_confirm" class="field-input" required placeholder="Repita seu e-mail">
+                        </div>
+                    </div>
+
+                    <div class="fields-grid-2">
+                        <div class="form-group">
+                            <label class="field-label" for="mat_instagram">Instagram (@):</label>
+                            <input type="text" id="mat_instagram" name="instagram" class="field-input" placeholder="@seuperfil (opcional)" maxlength="80" autocomplete="off">
                         </div>
                     </div>
 
@@ -9533,6 +9540,10 @@ const UFS_BR_FALLBACK = [
                 if (typeof atualizarFeedbackConfirmacaoWhatsapp === 'function') atualizarFeedbackConfirmacaoWhatsapp();
                 preencher('mat_email', mat.email || '');
                 preencher('mat_email_confirm', mat.email || '');
+                try {
+                    const _exEd = typeof mat.respostas_extras === 'string' ? JSON.parse(mat.respostas_extras || '{}') : (mat.respostas_extras || {});
+                    preencher('mat_instagram', (window.normalizarInstagramPortal || (v => v))(mat.instagram || _exEd?.instagram || ''));
+                } catch(_) {}
 
                 const respDobEd = sanearDataRespExistente(mat.resp_data_nasc || (mat.respostas_extras && mat.respostas_extras.resp_data_nasc) || '');
                 travarCampoCpfResponsavel(false);
@@ -10010,6 +10021,12 @@ const UFS_BR_FALLBACK = [
             const emailCarregado = rec.email || ultimaMat.email || '';
             preencher('mat_email', emailCarregado);
             preencher('mat_email_confirm', emailCarregado);
+            try {
+                const _exRec = typeof rec.respostas_extras === 'string' ? JSON.parse(rec.respostas_extras || '{}') : (rec.respostas_extras || {});
+                const _exUlt = typeof ultimaMat.respostas_extras === 'string' ? JSON.parse(ultimaMat.respostas_extras || '{}') : (ultimaMat.respostas_extras || {});
+                const _igCarg = rec.instagram || _exRec?.instagram || ultimaMat.instagram || _exUlt?.instagram || '';
+                preencher('mat_instagram', (window.normalizarInstagramPortal || (v => v))(_igCarg));
+            } catch(_) {}
 
             // === Endereço ===
             preencher('mat_cep', rec.cep || ultimaMat.cep);
@@ -10619,6 +10636,10 @@ const UFS_BR_FALLBACK = [
                         respostasExtras[qId] = { titulo: titulo, resposta: input.value.trim() };
                     }
                 });
+                const _igSubmit = (window.normalizarInstagramPortal || (v => String(v || '').trim()))(document.getElementById('mat_instagram')?.value || payload.instagram || '');
+                payload.instagram = _igSubmit;
+                if (_igSubmit) respostasExtras.instagram = _igSubmit;
+                else if (isEdicao) respostasExtras.instagram = '';
                 payload.respostas_extras = JSON.stringify(respostasExtras);
 
                 // Garante que data_nascimento e idade enviadas sejam consistentes
@@ -12135,7 +12156,19 @@ const UFS_BR_FALLBACK = [
                         if (opt) el.value = opt.value;
                     }
                 };
+                window.normalizarInstagramPortal = window.normalizarInstagramPortal || function(val) {
+                const raw = String(val || '').trim();
+                if (!raw) return '';
+                const cleaned = raw
+                    .replace(/^https?:\/\/(www\.)?instagram\.com\//i, '')
+                    .split(/[?#]/)[0]
+                    .replace(/\/+$/, '')
+                    .replace(/\s+/g, '')
+                    .replace(/^@+/, '');
+                return cleaned ? ('@' + cleaned) : '';
+            };
                 setVal('mat_nome_social', mat.nome_social || ex.nome_social || '');
+                setVal('mat_instagram', window.normalizarInstagramPortal(mat.instagram || ex.instagram || ''));
                 setVal('mat_contato_emergencia', formatarTelefoneValor(mat.contato_emergencia || mat.telefone_emergencia || ex.contato_emergencia || ex.telefone_emergencia || ''));
                 setVal('mat_altura', sanitizarNumeroMedida(mat.altura || ex.altura || ''));
                 setVal('mat_peso', sanitizarNumeroMedida(mat.peso || ex.peso || ''));
@@ -12228,6 +12261,22 @@ const UFS_BR_FALLBACK = [
                 };
             }
 
+            window.normalizarInstagramPortal = window.normalizarInstagramPortal || function(val) {
+                const raw = String(val || '').trim();
+                if (!raw) return '';
+                const cleaned = raw
+                    .replace(/^https?:\/\/(www\.)?instagram\.com\//i, '')
+                    .split(/[?#]/)[0]
+                    .replace(/\/+$/, '')
+                    .replace(/\s+/g, '')
+                    .replace(/^@+/, '');
+                return cleaned ? ('@' + cleaned) : '';
+            };
+            const _igBind = document.getElementById('mat_instagram');
+            if (_igBind && !_igBind.dataset.igBound) {
+                _igBind.dataset.igBound = '1';
+                _igBind.addEventListener('blur', () => { _igBind.value = window.normalizarInstagramPortal(_igBind.value); });
+            }
             const _origValidar = validarPassoAtual;
             validarPassoAtual = function(passo) {
                 const ok = _origValidar.apply(this, [passo]);
@@ -12642,7 +12691,7 @@ const UFS_BR_FALLBACK = [
                     ${qrRenderHtml}
                     <div style="font-size:7.6pt;line-height:1.45;">
                         <div style="font-weight:700;font-size:8.2pt;">AUTENTICAÇÃO DIGITAL OFICIAL (QR CODE ESCANEÁVEL)</div>
-                        <div>Protocolo: <strong>${esc(protocolo)}</strong></div>
+                        <div>Protocolo: <strong>${esc(protocolo)}</strong>${clean(d?.instagram || ex.instagram) ? ` &nbsp;•&nbsp; Instagram: <strong>${esc((window.normalizarInstagramPortal || (v => v))(d?.instagram || ex.instagram))}</strong>` : ''}</div>
                         <div style="font-family:monospace;font-size:7pt;color:#374151;word-break:break-all;">${esc(qrUrl)}</div>
                     </div>
                 </div>
