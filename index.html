@@ -6690,7 +6690,7 @@
                     if (nList && nList.length > 0) {
                         _cacheNucleos = nList.map(n => {
                             const esp = resolverEspacoDoNucleo(n, _cacheEspacos);
-                            const modId = n.modalidade_id || esp?.modalidade_id || (Number(n.id) === 13 ? 3 : null);
+                            const modId = n.modalidade_id || esp?.modalidade_id || null;
                             return {
                                 ...n,
                                 modalidade_id: modId,
@@ -9117,11 +9117,26 @@ const UFS_BR_FALLBACK = [
             const cidTreino = item.cidade_treino || (nucleoEncontrado ? resolverCidadeDoNucleo(nucleoEncontrado, allEspacos) : '') || '';
             const nucNome = item.nucleo_nome || item.nucleo || (nucleoEncontrado ? nucleoEncontrado.nome : null) || item.bairro_escolhido || (item.nucleo_id ? 'Núcleo #' + item.nucleo_id : 'Núcleo Central');
 
-            // 2. Determina modalidade_id e nome (com fallback inteligente)
-            const modId = item.modalidade_id || (nucleoEncontrado ? nucleoEncontrado.modalidade_id : null);
+            // 2. Determina modalidade_id e nome (priorizando a modalidade oficial do núcleo)
+            const isEventoItem = Boolean(item.is_evento || item.local_evento_id || item.modalidade_percurso);
+            const rawItemModId = item.modalidade_id ? Number(item.modalidade_id) : null;
+            const legacyMappedModId = (!isEventoItem && rawItemModId === 1) ? 9
+                : (!isEventoItem && rawItemModId === 2) ? 5
+                : (!isEventoItem && rawItemModId === 3) ? 16
+                : rawItemModId;
+            const modId = (!isEventoItem && nucleoEncontrado && nucleoEncontrado.modalidade_id)
+                ? nucleoEncontrado.modalidade_id
+                : (legacyMappedModId || (nucleoEncontrado ? nucleoEncontrado.modalidade_id : null));
             
-            let modNome = item.modalidade_nome || item.modalidade;
-            if ((!modNome || modNome.toLowerCase().includes('confirmar')) && modId) {
+            let modNome = isEventoItem ? (item.modalidade_nome || item.modalidade || item.modalidade_percurso) : null;
+            if (!modNome && nucleoEncontrado && nucleoEncontrado.modalidade_nome) {
+                modNome = nucleoEncontrado.modalidade_nome;
+            }
+            if (!modNome || modNome.toLowerCase().includes('confirmar')) {
+                modNome = item.modalidade_nome || item.modalidade;
+            }
+            if ((!modNome || modNome.toLowerCase().includes('confirmar') || (!isEventoItem && ['atletismo – corrida de rua', 'atletismo - corrida de rua', 'balé', 'bale', 'ginástica rítmica', 'ginastica ritmica'].includes(String(modNome).trim().toLowerCase()))) && modId) {
+                modNome = '';
                 if (_cacheModalidades && _cacheModalidades.length > 0) {
                     const mFound = _cacheModalidades.find(m => String(m.id) === String(modId));
                     if (mFound) modNome = mFound.nome || mFound.title;
@@ -9309,7 +9324,7 @@ const UFS_BR_FALLBACK = [
                         projeto_nome: rsl?.projNome || mObj.projeto_nome || null,
                         nucleo_id: (mObj.local_evento_id || mObj.nucleo_id) ? Number(mObj.local_evento_id || mObj.nucleo_id) : null,
                         nucleo_nome: rsl?.nucNome || mObj.nucleo_nome || null,
-                        modalidade_id: (mObj.modalidade_id || rsl?.modId) ? Number(mObj.modalidade_id || rsl?.modId) : null,
+                        modalidade_id: (rsl?.modId || mObj.modalidade_id) ? Number(rsl?.modId || mObj.modalidade_id) : null,
                         modalidade_nome: rsl?.modNome || mObj.modalidade_nome || null,
                         aluno_nome: alunoNome,
                         aluno_cpf: cpfLimpo,
@@ -9623,7 +9638,7 @@ const UFS_BR_FALLBACK = [
                         carregarModalidadesDaCidade(selectCid.value, projId);
 
                         setTimeout(() => {
-                            const targetModId = mat.modalidade_id || (_nucEd ? _nucEd.modalidade_id : null);
+                            const targetModId = (_nucEd && _nucEd.modalidade_id) ? _nucEd.modalidade_id : mat.modalidade_id;
                             const modCards = document.querySelectorAll('.modalidade-sport-card');
                             let foundCard = null;
                             modCards.forEach(card => {
@@ -10286,7 +10301,7 @@ const UFS_BR_FALLBACK = [
             const modalidadesMap = new Map();
             filtrados.forEach(n => {
                 const esp = resolverEspaco(n);
-                const modId = n.modalidade_id || esp?.modalidade_id || (Number(n.id) === 13 ? 3 : null);
+                const modId = n.modalidade_id || esp?.modalidade_id || null;
                 // CORREÇÃO: não assume 'Futebol de Campo' como fallback — ignora núcleo sem modalidade definida
                 const modNome = n.modalidade_nome || modMap[modId] || (typeof MODALIDADES_FALLBACK !== 'undefined' ? MODALIDADES_FALLBACK[modId] : null) || null;
                 if (!modNome) return; // núcleo sem modalidade definida não aparece na lista
