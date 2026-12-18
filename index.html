@@ -3355,7 +3355,7 @@
     <script>
 
         // ── CONTROLE AUTOMÁTICO DE VERSÃO & LIMPEZA DE CACHE (ZERO CACHE OBSOLETO) ──
-        const APP_BUILD_VERSION = '2026.11.30_ibrase_ram_v7';
+        const APP_BUILD_VERSION = '2026.12.18_ibrase_ram_v8-modfix';
         try {
             const lastVer = localStorage.getItem('ibrase_app_version');
             if (lastVer !== APP_BUILD_VERSION) {
@@ -10521,6 +10521,7 @@ const UFS_BR_FALLBACK = [
                 btnSubmit.innerHTML = '<i data-lucide="loader-2" class="spin" style="width:18px;height:18px;"></i> Enviando Matrícula...';
                 if (window.lucide) lucide.createIcons();
 
+                try {
                 const formData = new FormData(form);
                 const payload = Object.fromEntries(formData.entries());
 
@@ -10651,10 +10652,11 @@ const UFS_BR_FALLBACK = [
                         respostasExtras[qId] = { titulo: titulo, resposta: input.value.trim() };
                     }
                 });
+                const _isEdicaoPre = (payload.modo_edicao === 'true' || payload.modo_edicao === true) && Boolean(payload.id);
                 const _igSubmit = (window.normalizarInstagramPortal || (v => String(v || '').trim()))(document.getElementById('mat_instagram')?.value || payload.instagram || '');
                 payload.instagram = _igSubmit;
                 if (_igSubmit) respostasExtras.instagram = _igSubmit;
-                else if (isEdicao) respostasExtras.instagram = '';
+                else if (_isEdicaoPre) respostasExtras.instagram = '';
                 payload.respostas_extras = JSON.stringify(respostasExtras);
 
                 // Garante que data_nascimento e idade enviadas sejam consistentes
@@ -10714,16 +10716,19 @@ const UFS_BR_FALLBACK = [
                     return String(m.projeto_id || '') === projAlvoId;
                 });
 
-                // Se não achou na memória e não estava em modo edição, checagem rápida no servidor antes de criar
+                // Se não achou na memória e não estava em modo edição, checagem rápida por CPF no servidor antes de criar
                 if (!matExistente && !isEdicao && payload.aluno_cpf && projAlvoId) {
                     try {
                         const cpfLimpo = String(payload.aluno_cpf).replace(/\D/g, '');
-                        const checkUrl = `${API.buscarMatriculas}&cpf=${encodeURIComponent(cpfLimpo)}`;
-                        const checkResp = await fetchJsonWithTimeout(checkUrl, {}, 20000);
-                        const checkLista = Array.isArray(checkResp) ? checkResp : (checkResp?.data || checkResp?.value || []);
+                        const checkUrl = `${API.consultarCPF}?cpf=${encodeURIComponent(cpfLimpo)}&instituicao=IBRASE&instituto=IBRASE&t=${Date.now()}`;
+                        const checkResp = await fetchJsonWithTimeout(checkUrl, {}, 4500);
+                        const _rawItem = Array.isArray(checkResp) ? checkResp[0] : checkResp;
+                        const checkLista = Array.isArray(_rawItem?.matriculas)
+                            ? _rawItem.matriculas
+                            : (Array.isArray(_rawItem?.data) ? _rawItem.data : (Array.isArray(checkResp) ? checkResp : []));
                         matExistente = checkLista.find(m => {
                             const mCpf = String(m.aluno_cpf || m.cpf || '').replace(/\D/g, '');
-                            return mCpf === cpfLimpo && String(m.projeto_id || '') === projAlvoId;
+                            return (!mCpf || mCpf === cpfLimpo) && String(m.projeto_id || '') === projAlvoId;
                         });
                     } catch(eCheck) {
                         console.warn('[Anti-Duplicata] Checagem de segurança:', eCheck);
@@ -10775,28 +10780,48 @@ const UFS_BR_FALLBACK = [
                             }
                         }
 
-                        // Envio único oficial via form-urlencoded para o webhook matriculaatualizar
-                        const resp = await fetch(API.atualizarMatricula, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
-                            body: params.toString()
-                        });
+                        // Envio único oficial via form-urlencoded para o webhook matriculaatualizar (timeout 25s)
+                        const _ctrlUpd = new AbortController();
+                        const _timerUpd = setTimeout(() => _ctrlUpd.abort(), 25000);
+                        let resp;
+                        try {
+                            resp = await fetch(API.atualizarMatricula, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+                                body: params.toString(),
+                                signal: _ctrlUpd.signal
+                            });
+                        } finally {
+                            clearTimeout(_timerUpd);
+                        }
                         if (!resp.ok) throw new Error('Falha ao atualizar matrícula (HTTP ' + resp.status + ')');
                         json = await resp.json().catch(() => ({}));
 
                     } else {
-                        const resp = await fetch(API.enviarMatricula, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify(payload)
-                        });
+                        const _ctrlEnv = new AbortController();
+                        const _timerEnv = setTimeout(() => _ctrlEnv.abort(), 25000);
+                        let resp;
+                        try {
+                            resp = await fetch(API.enviarMatricula, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify(payload),
+                                signal: _ctrlEnv.signal
+                            });
+                        } finally {
+                            clearTimeout(_timerEnv);
+                        }
                         if (!resp.ok) throw new Error('Falha ao registrar matrícula (HTTP ' + resp.status + ')');
                         json = await resp.json().catch(() => ({}));
                         numMatricula = json.id || json.matricula || json.n_inscricao || null;
                         if (!numMatricula && payload.aluno_cpf) {
                             try {
-                                const checkResp = await fetchJsonWithTimeout(`${API.buscarMatriculas}&cpf=${encodeURIComponent(payload.aluno_cpf)}`, {}, 12000);
-                                const checkLista = Array.isArray(checkResp) ? checkResp : (checkResp?.data || checkResp?.value || []);
+                                const cpfLimpoPost = String(payload.aluno_cpf).replace(/\D/g, '');
+                                const checkResp = await fetchJsonWithTimeout(`${API.consultarCPF}?cpf=${encodeURIComponent(cpfLimpoPost)}&instituicao=IBRASE&instituto=IBRASE&t=${Date.now()}`, {}, 5000);
+                                const _rawPost = Array.isArray(checkResp) ? checkResp[0] : checkResp;
+                                const checkLista = Array.isArray(_rawPost?.matriculas)
+                                    ? _rawPost.matriculas
+                                    : (Array.isArray(_rawPost?.data) ? _rawPost.data : (Array.isArray(checkResp) ? checkResp : []));
                                 const achada = checkLista.find(m => String(m.projeto_id || '') === String(payload.projeto_id || ''));
                                 if (achada && (achada.id || achada.matricula)) numMatricula = achada.id || achada.matricula;
                             } catch (_) {}
@@ -10880,6 +10905,13 @@ const UFS_BR_FALLBACK = [
                     btnSubmit.disabled = false;
                     btnSubmit.innerHTML = '<i data-lucide="check-circle" style="width:18px;height:18px;"></i> Concluir Matrícula';
                     if (window.lucide) lucide.createIcons();
+                }
+                } catch (preSubmitErr) {
+                    console.error('[Submit Pre-Check Error]', preSubmitErr);
+                    btnSubmit.disabled = false;
+                    btnSubmit.innerHTML = '<i data-lucide="check-circle" style="width:18px;height:18px;"></i> Concluir Matrícula';
+                    if (window.lucide) lucide.createIcons();
+                    alert('Ocorreu um erro inesperado ao preparar os dados da matrícula. Verifique os campos e tente novamente.');
                 }
             });
         }
